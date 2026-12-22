@@ -4,7 +4,7 @@ window.STUDIO_LABS = {
     id: "lab1",
     icon: "🔍",
     title: "Lab 1 — Packet Detective (02:00 AZ One-Way Audio)",
-    goal: "Examine the negotiated SDP and three synchronized synthetic packet observations. Identify the FIRST missing hop and the exact root cause without guessing.",
+    goal: "Examine the negotiated SDP and four synchronized synthetic packet observations. Identify the FIRST missing hop and the exact root cause without guessing.",
     sdpBlock: [
       "v=0",
       "o=cloud-b2bua 88210 88210 IN IP4 198.51.100.10",
@@ -19,7 +19,8 @@ window.STUDIO_LABS = {
     observations: [
       { point: "A · Carrier Edge Egress (203.0.113.20:20000)", txToCloud: "1,480 pkts (SSRC 0x9A12B301, seq 1001..2480, 0% loss)", rxFromCloud: "1,480 pkts (SSRC 0x4C220199, 4.1 ms jitter)" },
       { point: "B · Public Ingress VIP (198.51.100.10:40000 pre-DNAT)", txToCarrier: "1,480 pkts delivered", rxFromCarrier: "1,480 pkts seen on wire · nft_ingress_drop counter = +1,480" },
-      { point: "C · Internal Relay Socket (192.0.2.10:30000 post-DNAT)", txToCarrier: "1,480 pkts sent", rxFromCarrier: "0 pkts received (0 bytes)" }
+      { point: "C · Internal Relay Socket (192.0.2.10:30000 post-DNAT)", txToCarrier: "1,480 pkts sent", rxFromCarrier: "0 pkts received (0 bytes)" },
+      { point: "D · Agent Softphone / WebRTC Leg (198.51.100.44:54210, via TURN edge 198.51.100.12)", txToCloud: "1,480 pkts sent (agent audio reaches carrier — carrier hears agent)", rxFromCloud: "0 carrier RTP pkts relayed to agent (agent hears silence)" }
     ],
     questions: [
       {
@@ -170,6 +171,133 @@ window.STUDIO_LABS = {
         winningAnswer: "“Separate overall program scale from personal ownership. State the Situation (program context), Task (your exact assigned scope), Action (specific technical design/troubleshooting decisions YOU made), Verified Result (metrics you can defend), and Reflection (what runbook or guardrail you improved afterward).”",
         honestBridge: "“That headline number describes the overall enterprise program. Let me separate my individual technical responsibilities, the exact failure I diagnosed, and the verified outcome I personally delivered.”"
       }
+    ]
+  }
+};
+
+/* v1.1 — Simulated Live Triage Console probes, progressive hints & Bar-Raiser Debriefs (all synthetic) */
+window.STUDIO_LABS_V11 = {
+  lab1: {
+    probes: [
+      { id: "p1", label: "Inspect SDP / Contact Flow", status: "ok", cmd: "sngrep -I /var/tmp/cap/sip-lab.pcap  (leg A SDP answer)", lines: [
+        ["dim", "200 OK  Contact: <sip:198.51.100.10:5061;transport=tls>"],
+        ["ok", "c=IN IP4 198.51.100.10   m=audio 40000 RTP/AVP 0 101"],
+        ["ok", "a=sendrecv   -> SDP negotiation is healthy; codec PCMU agreed"]] },
+      { id: "p2", label: "Run sngrep", status: "ok", cmd: "sngrep -d any port 5060 or port 5061", lines: [
+        ["ok", "INVITE -> 100 Trying -> 183 Session Progress -> 200 OK -> ACK   (dialog CONFIRMED)"],
+        ["ok", "Call duration 04:12 — no BYE, no 32s Timer-H drop"],
+        ["dim", "Signaling is UP. One-way audio is therefore a MEDIA-plane problem."]] },
+      { id: "p3", label: "Run tcpdump (return RTP)", status: "fault", cmd: "timeout 20 tcpdump -ni eth0 'udp and host 203.0.113.20'", lines: [
+        ["ok", "203.0.113.20.20000 > 198.51.100.10.40000: UDP, length 214   (x1480)"],
+        ["ok", "198.51.100.10.40000 > 203.0.113.20.20000: UDP, length 214   (x1480)"],
+        ["fault", "eth1 (post-DNAT relay side): 0 packets from 203.0.113.20  <-- return RTP never reaches relay"]] },
+      { id: "p4", label: "Check CloudWatch / BGP", status: "warn", cmd: "vtysh -c 'show bgp summary' ; cloudwatch directional RTP RX metric", lines: [
+        ["ok", "BGP neighbors: all Established | BFD peers: up (detect 900 ms)"],
+        ["warn", "CloudWatch dashboard 'SIP OPTIONS' = GREEN (signaling probe only)"],
+        ["fault", "Directional metric ReturnRtpPacketsRx (Carrier A) = 0 for 20 min  <-- blind spot"]] },
+      { id: "p5", label: "Check Ingress Drop Counters", status: "fault", cmd: "nft list chain inet filter ingress", lines: [
+        ["fault", "ip saddr 203.0.113.0/24 udp dport 40000-49999 counter packets 1480 bytes 316720 drop"],
+        ["fault", "Counter climbs in lock-step with carrier TX  -> FIRST missing hop = ingress VIP pre-DNAT"]] }
+    ],
+    hints: [
+      "Start by separating planes: if the call stays up for minutes, signaling works. Look at media.",
+      "Compare the observation points A -> B -> C -> D and find where RX first becomes 0 (D shows the downstream effect on the agent).",
+      "Observation B shows packets ON the wire but the nft ingress drop counter = +1,480. That is the drop point."
+    ],
+    debrief: [
+      { q: "Q1 — First missing hop", right: "B wins: it names the exact device + direction + pre/post-DNAT position, and it is proven by two independent signals (ingress drop counter +1,480 and 0 pkts post-DNAT).",
+        wrong: ["A fails: Observation A shows Carrier A transmitting 1,480 continuous packets — blaming the carrier without evidence is the classic trap.", "C fails: the SDP shows a=sendrecv and the carrier is clearly sending; direction attributes are not the fault.", "D fails: each RTP direction has its own SSRC, and B2BUA relays rewrite SSRCs, so differing SSRCs are normal."],
+        signal: "Bar-Raiser signal: Dive Deep — follow the packets hop by hop instead of trusting a green dashboard." },
+      { q: "Q2 — Safest first remediation", right: "C wins: scoped, reversible, targets the proven drop point, preserves active dialogs, and is verifiable (RX counters + two-way synthetic audio).",
+        wrong: ["A fails: BGP/BFD are healthy; a regional failover adds blast radius and drops established calls.", "B fails: the relay is sending 1,480 pkts, so restarting it is unnecessary and drops live calls.", "D fails: flushing nftables is a Red-Line security violation."],
+        signal: "Bar-Raiser signal: Ownership + Bias for Action with the smallest safe change." }
+    ]
+  },
+  lab2: {
+    probes: [
+      { id: "p1", label: "Check BGP Summary", status: "ok", cmd: "vtysh -c 'show bgp summary'", lines: [
+        ["ok", "Neighbor 203.0.113.1 AS64512  State=Established  Up/Down 12d03h  PfxRcd 48"],
+        ["ok", "Neighbor 192.0.2.201  AS64520  State=Established  PfxRcd 12"]] },
+      { id: "p2", label: "Check BFD Peers", status: "ok", cmd: "vtysh -c 'show bfd peers brief'", lines: [
+        ["ok", "Peer 203.0.113.1  Status=up  LocalRX=300ms RemoteTX=300ms Multiplier=3"],
+        ["dim", "Detection = 3 x max(300,300) = 900 ms (RFC 5880 local detection only)"]] },
+      { id: "p3", label: "Check Direct Connect / CloudWatch", status: "warn", cmd: "aws cloudwatch get-metric-statistics --namespace AWS/DX --metric-name ConnectionState ...", lines: [
+        ["warn", "Synthetic DX ConnectionState: flap detected on Carrier A circuit (comparison scenario)"],
+        ["dim", "Contrast: in the 02:00 AZ incident DX/BGP were healthy — do not fail over for an ACL fault."]] },
+      { id: "p4", label: "Check Region B Headroom", status: "warn", cmd: "capacity report: trunks, SBC sessions, media relay CPU", lines: [
+        ["warn", "Region B baseline 45% + Region A 60% = 105% if Carrier A fails  -> OVERLOAD (>90%)"],
+        ["ok", "Safe plan: pre-shed / throttle new calls or split across carriers before shifting."]] }
+    ],
+    hints: [
+      "BFD detection time = multiplier x max(local required RX, remote desired TX).",
+      "Trigger the Carrier A failure and read the 'Region B Post-Shift Load' KPI.",
+      "Anything above 90% after the shift is the capacity trap: check headroom BEFORE failover."
+    ],
+    challenge: {
+      prompt: "Decision: Carrier A link fails, Region A is at 60% and Region B baseline is 45%. What is the bar-raising action?",
+      options: [
+        { id: "a", text: "Immediately shift 100% of Region A traffic to Region B." },
+        { id: "b", text: "Let BFD/BGP reconverge, but first verify Region B headroom; shed or split load because 60% + 45% = 105% exceeds the 90% ceiling." },
+        { id: "c", text: "Wait for the BGP hold timer (90 s) — BFD is optional." },
+        { id: "d", text: "Restart the BGP session to force faster convergence." }
+      ],
+      correct: "b",
+      debrief: { q: "Failover decision", right: "B wins: it respects fast detection but treats capacity as a first-class constraint and protects call quality.",
+        wrong: ["A fails: blind failover overloads Region B (105%), causing congestion and new failures.", "C fails: waiting for the hold timer ignores sub-second BFD detection and prolongs impact.", "D fails: restarting BGP drops the session and adds churn; it is not a recovery tool."],
+        signal: "Bar-Raiser signal: Think Big about blast radius and capacity, not just convergence speed." }
+    }
+  },
+  lab3: {
+    probes: [
+      { id: "p1", label: "Run ss -ulnp", status: "ok", cmd: "ss -ulnp 'sport = :30000'", lines: [["ok", "UNCONN 0 0 192.0.2.10:30000 0.0.0.0:* users:((\"media-relay\",pid=1842,fd=19))"], ["dim", "Recv-Q 0 -> socket bound and draining normally"]] },
+      { id: "p2", label: "Run systemctl status", status: "ok", cmd: "systemctl status media-relay --no-pager", lines: [["ok", "Active: active (running) since 01:12 AZ; Main PID 1842"]] },
+      { id: "p3", label: "Check conntrack / nft drops", status: "fault", cmd: "conntrack -L -p udp --dport 40000 2>/dev/null | head; nft list chain inet filter ingress", lines: [["fault", "nft ingress: counter packets 1480 drop  (stale rule)"], ["dim", "conntrack shows outbound flows only; no return entries for 40000"]] },
+      { id: "p4", label: "Run journalctl", status: "warn", cmd: "journalctl -u media-relay --since '10m ago' --no-pager | tail", lines: [["warn", "02:00:04 media-relay[1842]: call=lab-88210 legA_tx=1480 legA_rx=0"]] }
+    ],
+    hints: [
+      "Prefer read-only commands: status, ss, journalctl, ip route get, nft list.",
+      "Any option that restarts, kills, or flushes is a Red Line during an incident.",
+      "Bounded captures need: -n, a size cap (-C/-W), a timeout, and a scoped BPF filter."
+    ],
+    debrief: [
+      { q: "Step 1 — daemon & socket", right: "b wins: read-only status + scoped ss proves the process is healthy and bound to UDP/30000.", wrong: ["a fails: restarting media-relay drops every active RTP dialog.", "c fails: kill -9 is destructive and destroys evidence."], signal: "Bar-Raiser: do no harm while gathering evidence." },
+      { q: "Step 2 — bounded capture", right: "b wins: timeout + -n + snaplen 160 + ring buffer -C 10 -W 4 + scoped filter + safe path.", wrong: ["a fails: unbounded capture on 'any' into /var/log risks disk exhaustion.", "c fails: no -n, no size bound, and -G/-W rotation caveats."], signal: "Bar-Raiser: operational safety under pressure." },
+      { q: "Step 3 — logs, route, drops", right: "a wins: journal for the unit + kernel route + nft ingress counters reveal the stale drop rule.", wrong: ["b fails: nft flush ruleset is a Red-Line security violation.", "c fails: unbounded grep misses journald structure, routing and drop counters."], signal: "Bar-Raiser: Dive Deep to the kernel counter." }
+    ]
+  },
+  lab4: {
+    probes: [
+      { id: "p1", label: "Static Lint (bandit-style)", status: "fault", cmd: "python3 -m py_compile auto_drain.py && lint auto_drain.py", lines: [["fault", "L4: subprocess call with shell=True and f-string interpolation"], ["fault", "L3: sys.argv[1] used without validation"], ["warn", "no timeout= on subprocess calls"]] },
+      { id: "p2", label: "Dry-Run Trace", status: "fault", cmd: "./auto_drain.py --dry-run  (flag does not exist)", lines: [["fault", "Script has no --dry-run mode; executes drain-region --force immediately"]] },
+      { id: "p3", label: "Blast Radius Review", status: "fault", cmd: "inspect loop: for region in ['us-west-lab','us-east-lab']", lines: [["fault", "Loops over ALL regions; no max-1 cap, no spare-capacity check"]] },
+      { id: "p4", label: "Concurrency / Lock Check", status: "warn", cmd: "check for flock / distributed lock / idempotency key", lines: [["warn", "No lock: overlapping cron + alarm invocations can race"]] }
+    ],
+    hints: [
+      "Look at how external input reaches the shell (line 3-4).",
+      "Ask: what single signal triggers the drain (line 5)?",
+      "Ask: how many regions can be drained at once, and what stops two runs racing (lines 6-7)?"
+    ],
+    debrief: [
+      { q: "Code review — all 4 hazards", right: "Selecting all four wins: shell injection/timeouts, single-signal trigger, fleet-wide blast radius, and missing lock/dry-run/idempotency/rollback. A reviewer must catch every hazard, not just the obvious one.",
+        wrong: ["Missing shell=True: remote input reaches a shell — command injection.", "Missing single-signal: one OPTIONS timeout can drain healthy capacity.", "Missing blast radius: draining every region is a self-inflicted total outage.", "Missing lock/dry-run: concurrent runs race and there is no safe preview or rollback."],
+        signal: "Bar-Raiser signal: Insist on the Highest Standards for automation guardrails." }
+    ]
+  },
+  lab5: {
+    probes: [
+      { id: "p1", label: "Interviewer Intent Decoder", status: "ok", cmd: "what is the interviewer really testing?", lines: [["ok", "Depth of fundamentals + honesty about scope + structured reasoning under pressure."]] },
+      { id: "p2", label: "Evidence Checklist", status: "warn", cmd: "STAR: Situation / Task / Action / Result / Reflection", lines: [["warn", "Separate program scale from YOUR actions; quantify results; end with what you learned."]] },
+      { id: "p3", label: "Red-Flag Detector", status: "fault", cmd: "scan answer for inflation or blame", lines: [["fault", "Claiming tools or production experience you cannot defend under 3 follow-ups = credibility loss."], ["fault", "Blaming the carrier before evidence = weak Ownership."]] }
+    ],
+    hints: [
+      "Answer the technical invariant first (what stays the same), then what changes operationally.",
+      "Use evidence: counters, captures, directionality — never a guess.",
+      "Bridge honestly: state real depth, label lab practice as lab practice."
+    ],
+    debrief: [
+      { q: "Trap handling", right: "The winning answer leads with protocol invariants and evidence, then bridges honestly to labeled lab practice.",
+        wrong: ["The losing answer jumps to appliance commands or blames a third party without evidence.", "Inflating scope or claiming unverified production experience collapses under follow-up questions."],
+        signal: "Bar-Raiser signal: Earn Trust — be precise and honest about scope." }
     ]
   }
 };

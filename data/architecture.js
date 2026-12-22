@@ -263,3 +263,16 @@ window.STUDIO_ARCHITECTURE = {
     }
   ]
 };
+
+/* v1.1 — 3D Perspective Stage view presets (angles clamped: rotateX -35..35, rotateY -40..40; zoom 80..140%) */
+window.STUDIO_ARCH_3D = {
+  limits: { rxMin: -35, rxMax: 35, ryMin: -40, ryMax: 40, zoomMin: 80, zoomMax: 140 },
+  defaultPreset: "flat" /* v2: flat by default for label readability at 1024x664; 3D presets remain one click away */,
+  presets: [
+    { id: "flat", label: "▭ 2D Flat", rx: 0, ry: 0, zoom: 100 },
+    { id: "iso", label: "🧊 3D Isometric", rx: 32, ry: -34, zoom: 90 },
+    { id: "hero", label: "🎬 3D Hero Tilt", rx: 16, ry: -14, zoom: 100 },
+    { id: "reset", label: "↺ Reset", rx: 16, ry: -14, zoom: 100 }
+  ],
+  layerDepth: { layerA: 26, layerB: 30, layerC: 28, layerD: 34 }
+};

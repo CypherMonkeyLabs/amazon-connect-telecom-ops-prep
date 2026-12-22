@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio</title>
+  <link rel="stylesheet" href="classic-styles.css" />
+  <link rel="stylesheet" href="classic-v2.css" />
+</head>
+<body>
+  <a class="skip-link" href="#sec-start">Skip to study path</a>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">☁️</div>
+      <div>
+        <h1>The Voice Behind the Cloud — Telecom Operations Studio</h1>
+        <p>From Enterprise SBCs to Global Cloud Telecom Operations · 8 Episodes · 18 Printable Cheat Sheets · 6 Mock Q&amp;A Clips · STAR Playbook · 5 Labs · 32 Cards</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill pill-lavender">✨ Studio v2.0</span>
+      <span class="pill pill-butter">🧪 Illustrative Lab</span>
+      <span class="pill pill-mint" id="offline-badge">✅ 100% Offline Ready</span>
+      <button class="pill pill-lavender" id="btn-reduced-motion" type="button">✨ Motion: On</button>
+      <a class="pill pill-sky" href="docs/telecom-ops-field-guide.pdf" target="_blank" rel="noopener">📄 Open 8-Page Field Guide PDF</a>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="Studio sections">
+    <a href="#sec-start">🧭 Start Here</a>
+    <a href="#sec-video">🎬 1. Video Studio</a>
+    <a href="#sec-cheats">🖨️ 2. Printable Cheat Sheets</a>
+    <a href="#sec-arch">🗺️ 3. Architecture &amp; Live Flows</a>
+    <a href="#sec-labs">🧪 4. Five Labs</a>
+    <a href="#sec-runbooks">📟 5. CLI &amp; Wireshark</a>
+    <a href="#sec-mock">🎙️ 6. Mock Q&amp;A</a>
+    <a href="#sec-star">⭐ 7. Amazon STAR</a>
+    <a href="#sec-cards">🃏 8. 32 Flashcards</a>
+    <a href="#sec-downloads">⬇️ 9. Downloads</a>
+  </nav>
+
+  <div class="disclaimer-banner" role="note">
+    <span aria-hidden="true">ℹ️</span>
+    <div>
+      <strong>Illustrative Lab Disclaimer:</strong>
+      <span id="disclaimer-text">Independent educational simulation. All calls, addresses, metrics and actions are synthetic. This is neither an Amazon architecture disclosure nor a production runbook. No affiliation or endorsement is implied. Use only in an isolated lab. The exercise makes no claim of personal employment or production experience.</span>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- v2.0 START HERE STUDY PATH -->
+    <section id="sec-start" class="start-here" aria-labelledby="start-here-title">
+      <h2 id="start-here-title">🧭 Start Here — Your Study Path</h2>
+      <p class="section-sub">A calm, ordered path. Follow the steps left to right; each one links to its section.</p>
+      <ol class="path-steps">
+        <li><a href="#sec-video"><span class="step-n">1</span><strong>Watch</strong><small>8 video episodes</small></a></li>
+        <li><a href="#sec-cheats"><span class="step-n">2</span><strong>Print &amp; Drill</strong><small>18 cheat sheets + audio guide</small></a></li>
+        <li><a href="#sec-arch"><span class="step-n">3</span><strong>See It</strong><small>Architecture &amp; live flows</small></a></li>
+        <li><a href="#sec-labs"><span class="step-n">4</span><strong>Practice</strong><small>5 labs + runbooks</small></a></li>
+        <li><a href="#sec-mock"><span class="step-n">5</span><strong>Rehearse</strong><small>6 mock Q&amp;A clips</small></a></li>
+        <li><a href="#sec-star"><span class="step-n">6</span><strong>Tell Stories</strong><small>Amazon STAR playbook</small></a></li>
+        <li><a href="#sec-cards"><span class="step-n">7</span><strong>Review</strong><small>32 flashcards</small></a></li>
+      </ol>
+    </section>
+
+    <!-- SECTION 2: VIDEO STUDIO PLAYER -->
+    <section id="sec-video" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🎬 Animated Engineering Video Studio (EP01–EP08)</h2>
+          <p class="section-sub">1080p Bright-Pastel Illustrated Episodes · Kokoro-82M Narration (−14 LUFS) · Synchronized Captions · Autoplay ON · Autoplay-Next ON · Fullscreen Studio Mode</p>
+        </div>
+        <div class="toolbar-group">
+          <span class="pill pill-lavender">Shortcuts: Space · ←/→ ±10s · J/K/L · N/P · C · F</span>
+        </div>
+      </div>
+
+      <div class="studio-player-grid" id="player-grid">
+        <div>
+          <div class="video-shell" id="video-shell">
+            <div class="video-wrap">
+              <video id="studio-video" controls playsinline preload="metadata" autoplay></video>
+              <button type="button" class="unmute-pill" id="btn-unmute" hidden>🔊 Unmute Audio</button>
+              <div class="fs-ep-title" id="fs-ep-title"></div>
+            </div>
+            <div id="caption-overlay" class="caption-overlay" aria-live="polite"></div>
+            <div class="next-toast" id="next-toast" hidden role="status" aria-live="polite">
+              <span>⏭ Next episode <strong id="next-toast-ep"></strong> starts in <strong id="next-toast-count">3</strong>s…</span>
+              <button type="button" class="btn btn-primary" id="btn-next-now">▶ Play Now</button>
+              <button type="button" class="btn btn-rose" id="btn-cancel-next">✕ Cancel</button>
+            </div>
+            <div class="player-toolbar">
+              <div class="toolbar-group">
+                <button class="btn" id="btn-prev-ep" type="button">⏮ Prev</button>
+                <button class="btn btn-primary" id="btn-play-pause" type="button">▶ Play</button>
+                <button class="btn" id="btn-next-ep" type="button">Next ⏭</button>
+              </div>
+              <div class="toolbar-group">
+                <label style="font-size:0.84rem;font-weight:700;">Speed:
+                  <select id="sel-speed" class="toolbar-select" aria-label="Playback speed">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                </label>
+                <button class="btn btn-mint" id="btn-cc" type="button">CC: ON</button>
+                <button class="btn btn-mint" id="btn-autoplay-start" type="button">Autoplay: ON</button>
+                <button class="btn btn-mint" id="btn-autoplay" type="button">Autoplay Next: ON</button>
+                <button class="btn" id="btn-theater" type="button">Theater</button>
+                <button class="btn btn-3d" id="btn-fullscreen" type="button">⛶ Fullscreen</button>
+                <button class="btn btn-rose" id="btn-exit-fullscreen" type="button">✕ Exit Fullscreen</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="assertions-box" id="ep-assertions"></div>
+          <div class="transcript-box" id="ep-transcript" aria-label="Synchronized transcript"></div>
+        </div>
+
+        <div class="episode-list" id="episode-list" role="listbox" aria-label="Episode selector"></div>
+      </div>
+    </section>
+
+    <!-- v2.0 SECTION: PRINTABLE CHEAT SHEETS -->
+    <section id="sec-cheats" class="section-card v2-section">
+      <div class="section-header">
+        <div>
+          <h2>🖨️ Printable Cheat Sheets (18) + Audio Prep Guide</h2>
+          <p class="section-sub">Clean, print-ready cards for every core domain. Listen to the audio guide first to learn how to print, color-tab and drill them.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-primary" id="btn-print-cheats" type="button">🖨️ Print All 18 Cheat Sheets</button>
+          <a class="btn btn-mint" href="docs/printable-cheat-sheets-18.pdf" download>⬇ Cheat Sheets PDF</a>
+          <button class="btn btn-3d" id="btn-cheats-fullscreen" type="button" aria-pressed="false">⛶ Fullscreen Card View</button>
+        </div>
+      </div>
+
+      <div class="guide-player" id="guide-player">
+        <div class="guide-head">
+          <span class="guide-icon" aria-hidden="true">🎧</span>
+          <div>
+            <strong>Audio Prep Guide — How to Print, Organize &amp; Drill the 18 Cheat Sheets</strong>
+            <div class="section-sub">Play this right after watching the videos · ≈3 min · −14 LUFS</div>
+          </div>
+          <a class="btn" href="audio/cheat-sheet-prep-guide.mp3" download>⬇ MP3</a>
+        </div>
+        <audio id="guide-audio" controls preload="metadata" src="audio/cheat-sheet-prep-guide.mp3" aria-label="Cheat sheet audio prep guide"></audio>
+        <details class="guide-transcript"><summary>Read the guide transcript</summary><p id="guide-transcript-text"></p></details>
+      </div>
+
+      <div class="cheat-stage" id="cheat-stage">
+        <div class="v2-fs-topbar">
+          <strong>🖨️ Printable Cheat Sheets · Fullscreen Card View</strong>
+          <div class="toolbar-group">
+            <button class="btn" id="btn-cheat-prev" type="button" aria-label="Previous cheat sheet">◀ Prev</button>
+            <span id="cheat-fs-pos" class="pill pill-lavender" aria-live="polite">1 / 18</span>
+            <button class="btn" id="btn-cheat-next" type="button" aria-label="Next cheat sheet">Next ▶</button>
+            <button class="btn btn-rose" id="btn-cheats-exit-fs" type="button">✕ Exit Fullscreen</button>
+          </div>
+        </div>
+        <div class="cheat-filters" id="cheat-filters" role="group" aria-label="Filter cheat sheets by category"></div>
+        <div class="cheat-grid" id="cheat-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ARCHIFY-STYLE INTERACTIVE SVG ARCHITECTURE CANVAS -->
+    <section id="sec-arch" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🗺️ Interactive Architecture Canvas — 4 Switchable Layers</h2>
+          <p class="section-sub">Click any layer tab and click any node to open the Engineering Inspector (Role, Ports, RFC, Failure Mode, Safe Check vs Red-Line). Shared 02:00 AZ synthetic incident across all layers.</p>
+        </div>
+        <div class="toolbar-group">
+          <span class="pill pill-butter">RFC 5737 Synthetic IPs · Illustrative Lab</span>
+          <button class="btn btn-3d" id="btn-arch-fullscreen" type="button">🖥️ Fullscreen 3D Canvas</button>
+        </div>
+      </div>
+
+      <div class="arch-stage-wrapper" id="arch-stage-wrapper">
+        <div class="arch-fs-topbar">
+          <strong>🗺️ Architecture Canvas · 3D Stage <span class="pill pill-lavender">v2.0</span></strong>
+          <button class="btn btn-rose" id="btn-arch-exit-fs" type="button">✕ Exit Fullscreen</button>
+        </div>
+        <div class="kpi-strip" id="incident-kpis"></div>
+        <div class="layer-tabs" id="layer-tabs" role="tablist"></div>
+        <div class="arch-3d-controls" id="arch-3d-controls" aria-label="3D view controls"></div>
+
+        <div class="arch-grid">
+          <div class="svg-stage">
+            <div id="flow-controls-wrap"></div>
+            <div class="arch-viewport" id="arch-viewport" title="Drag to rotate the 3D stage">
+              <div class="arch-floor" aria-hidden="true"></div>
+              <div class="arch-3d-world" id="arch-3d-world">
+                <div class="arch-plate arch-plate-back" aria-hidden="true"></div>
+                <div class="arch-plate arch-plate-mid" aria-hidden="true"></div>
+                <div id="arch-svg-host" class="arch-svg-layer"></div>
+              </div>
+              <div class="arch-drag-hint" id="arch-drag-hint">🖐️ Drag to rotate · Scroll-free zoom with slider · Click any node to inspect</div>
+            </div>
+            <p id="layer-subtitle" class="section-sub" style="margin-top:10px;"></p>
+          </div>
+          <aside class="inspector-drawer" id="node-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 5 INTERACTIVE ENGINEERING LABS -->
+    <section id="sec-labs" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🧪 Five Interactive Engineering Labs</h2>
+          <p class="section-sub">Hands-on diagnostics with a Simulated Live Triage Console, progressive hints, scored wrong-answer feedback, Bar-Raiser Debriefs, and a Lab Mastery tracker.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-butter" id="btn-reset-lab" type="button">↺ Reset Current Lab</button>
+          <button class="btn btn-rose" id="btn-reset-all-labs" type="button">⟲ Reset All Labs</button>
+        </div>
+      </div>
+      <div class="lab-mastery" id="lab-mastery" aria-live="polite"></div>
+      <div class="lab-tabs" id="lab-tabs" role="tablist"></div>
+      <div class="lab-panel" id="lab-host"></div>
+    </section>
+
+    <!-- SECTION 4: COPYABLE CLI / TCPDUMP / WIRESHARK RUNBOOKS -->
+    <section id="sec-runbooks" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>📟 Copyable CLI, tcpdump &amp; Wireshark Runbooks</h2>
+          <p class="section-sub">Simulated outputs only · Color-coded syntax highlighting · Category pills · 1-click Copy · Every safe diagnostic command paired with its Red-Line warning and a Sev-1 "when to run" callout.</p>
+        </div>
+        <div class="runbook-filters" id="runbook-filters"></div>
+      </div>
+      <div class="runbook-grid" id="runbook-grid"></div>
+    </section>
+
+
+    <!-- v2.0 SECTION: INTERVIEWER <-> INTERVIEWEE MOCK Q&A -->
+    <section id="sec-mock" class="section-card v2-section">
+      <div class="section-header">
+        <div>
+          <h2>🎙️ Interviewer ↔ Interviewee Mock Q&amp;A (6 Clips)</h2>
+          <p class="section-sub">Two-voice mock interviews, about 2–3 minutes each. Pause after each interviewer question, answer out loud, then compare with the candidate.</p>
+        </div>
+        <div class="toolbar-group">
+          <span class="pill pill-lavender"><span aria-hidden="true">🎩</span> Interviewer = senior bar-raiser voice</span>
+          <span class="pill pill-mint"><span aria-hidden="true">🧑‍💻</span> Candidate = telecom ops voice</span>
+        </div>
+      </div>
+      <div class="mock-layout">
+        <div class="mock-list" id="mock-list" role="listbox" aria-label="Mock interview clips"></div>
+        <div class="mock-stage" id="mock-stage">
+          <div class="v2-fs-topbar">
+            <strong id="mock-fs-title">🎙️ Mock Q&amp;A · Fullscreen Transcript</strong>
+            <button class="btn btn-rose" id="btn-mock-exit-fs" type="button">✕ Exit Fullscreen</button>
+          </div>
+          <h3 id="mock-title"></h3>
+          <audio id="mock-audio" controls preload="metadata" aria-label="Mock interview audio"></audio>
+          <div class="mock-controls toolbar-group">
+            <label class="speed-label">Speed:
+              <select id="mock-speed" class="toolbar-select" aria-label="Mock interview playback speed">
+                <option value="0.85">0.85x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </label>
+            <button class="btn" id="btn-mock-prev" type="button">⏮ Prev Clip</button>
+            <button class="btn" id="btn-mock-next" type="button">Next Clip ⏭</button>
+            <button class="btn btn-mint" id="btn-mock-autonext" type="button" aria-pressed="true">Autoplay Next: ON</button>
+            <button class="btn btn-3d" id="btn-mock-fullscreen" type="button" aria-pressed="false">⛶ Fullscreen Transcript</button>
+            <a class="btn" id="mock-download" href="audio/mock-qa-01.mp3" download>⬇ MP3</a>
+          </div>
+          <div class="mock-transcript" id="mock-transcript" aria-label="Turn-by-turn transcript" aria-live="off"></div>
+          <div class="mock-notes" id="mock-notes"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- v2.0 SECTION: AMAZON STAR PLAYBOOK -->
+    <section id="sec-star" class="section-card v2-section">
+      <div class="section-header">
+        <div>
+          <h2>⭐ Amazon STAR Playbook — Behavioral &amp; Incident Troubleshooting Stories</h2>
+          <p class="section-sub">The STAR formula with time split, plus 6 synthetic LAB stories mapped to Amazon Leadership Principles. Every story has a Fullscreen Study Mode and copyable talking points.</p>
+        </div>
+        <span class="pill pill-butter">🧪 Synthetic LAB scenarios · Zero PII</span>
+      </div>
+      <div class="star-formula" id="star-formula" aria-label="STAR formula"></div>
+      <div class="star-bar" role="img" aria-label="Recommended time split: Situation 15 percent, Task 10 percent, Action 60 percent, Result 15 percent">
+        <span class="sb-s" style="width:15%">S 15%</span><span class="sb-t" style="width:10%">T 10%</span><span class="sb-a" style="width:60%">A 60% · “I” + metrics/commands</span><span class="sb-r" style="width:15%">R 15%</span>
+      </div>
+      <div class="star-grid" id="star-grid"></div>
+      <div class="star-study" id="star-study" hidden role="dialog" aria-modal="true" aria-labelledby="star-study-title">
+        <div class="v2-fs-topbar star-study-bar">
+          <strong id="star-study-title">⭐ STAR · Fullscreen Study Mode</strong>
+          <div class="toolbar-group">
+            <button class="btn" id="btn-star-prev" type="button">◀ Prev Story</button>
+            <button class="btn" id="btn-star-next" type="button">Next Story ▶</button>
+            <button class="btn btn-rose" id="btn-star-exit-fs" type="button">✕ Exit Fullscreen</button>
+          </div>
+        </div>
+        <div id="star-study-body"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 24-CARD INTERACTIVE FLIP FLASHCARD DECK -->
+    <section id="sec-cards" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🃏 32-Card Mastery Flashcard Deck (4 per Episode · A-to-Z Enterprise Bar)</h2>
+          <p class="section-sub">3D flip cards · Study Mode or Rapid 4-Choice Quiz Mode · Shuffle · Unmastered Only · Shortcuts: Space flip · ←/→ navigate · M mastered · Export/Import JSON backup.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" id="btn-export-mastery" type="button">⬇ Export Mastery JSON</button>
+          <button class="btn" id="btn-import-mastery" type="button">⬆ Import JSON</button>
+          <input type="file" id="file-import-mastery" accept=".json" style="display:none" />
+          <button class="btn btn-rose" id="btn-reset-cards" type="button">↺ Reset Mastery</button>
+        </div>
+      </div>
+      <div class="flash-controls" id="flash-controls"></div>
+      <div class="progress-bar"><div class="progress-fill" id="flash-progress-fill" style="width:0%"></div></div>
+      <div class="flashcard-stage" id="flashcard-stage"></div>
+    </section>
+
+    <!-- SECTION 6: MULTI-FORMAT OFFLINE DOWNLOADS HUB -->
+    <section id="sec-downloads" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>⬇️ Multi-Format Offline Downloads Hub</h2>
+          <p class="section-sub">100% local offline files — zero internet required. Watch 1080p MP4s, listen to 96 kbps Audio-Only MP3s on the go, print the 8-Page Giant-Print PDF, or import Markdown &amp; CSV study packs.</p>
+        </div>
+        <span class="pill pill-mint">✅ All Files Bundled Locally</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box info">
+          <div class="kpi-label">Giant-Print Field Guide</div>
+          <div class="kpi-val">📄 8-Page Pastel PDF</div>
+          <div class="kpi-note">1 page per episode · ≥24pt headings · ≥18pt body</div>
+          <div style="margin-top:10px;"><a class="btn btn-primary" href="docs/telecom-ops-field-guide.pdf" download>⬇ Download PDF</a></div>
+        </div>
+        <div class="kpi-box ok">
+          <div class="kpi-label">Master Study &amp; Runbooks</div>
+          <div class="kpi-val">📝 Markdown Master Notes</div>
+          <div class="kpi-note">SIP 100–504, STIR/SHAKEN, BGP/BFD, Linux, COE 5-Whys</div>
+          <div style="margin-top:10px;"><a class="btn btn-mint" href="docs/telecom-ops-master-notes.md" download>⬇ Download .MD</a></div>
+        </div>
+        <div class="kpi-box info" style="background:var(--lavender);border-color:#C7B3F2;">
+          <div class="kpi-label">Anki / Spreadsheet Ready</div>
+          <div class="kpi-val">📊 Flashcards &amp; Status Codes</div>
+          <div class="kpi-note">SIP codes, BGP/BFD states, Linux exit codes &amp; cards</div>
+          <div style="margin-top:10px;"><a class="btn" href="docs/flashcards-and-codes.csv" download>⬇ Download .CSV</a></div>
+        </div>
+      </div>
+
+
+      <h3 style="margin:18px 0 10px;">🆕 v2.0 Prep Pack — 18 Printable Cheat Sheets, Audio Prep Guide &amp; 6 Mock Q&amp;A Clips</h3>
+      <table class="obs-table" id="v2-downloads">
+        <thead><tr><th>Item</th><th>What it is</th><th>Download</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🖨️ 18 Cheat Sheets</strong></td><td>Print-ready PDF, one cheat sheet per page</td><td><a class="btn btn-primary" href="docs/printable-cheat-sheets-18.pdf" download>⬇ printable-cheat-sheets-18.pdf</a></td></tr>
+          <tr><td><strong>🎧 Audio Prep Guide</strong></td><td>How to print, organize, color-tab and drill the cheat sheets</td><td><a class="btn btn-mint" href="audio/cheat-sheet-prep-guide.mp3" download>⬇ cheat-sheet-prep-guide.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 01</strong></td><td>One-Way Audio &amp; SDP/NAT/ACL Sev-1 Triage</td><td><a class="btn btn-mint" href="audio/mock-qa-01.mp3" download>⬇ mock-qa-01.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 02</strong></td><td>SIP Gateways, SBCs &amp; Hybrid Enterprise-to-Cloud Trunks</td><td><a class="btn btn-mint" href="audio/mock-qa-02.mp3" download>⬇ mock-qa-02.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 03</strong></td><td>High-Level Amazon Connect + Chime Voice Connector + Direct Connect/TGW Design</td><td><a class="btn btn-mint" href="audio/mock-qa-03.mp3" download>⬇ mock-qa-03.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 04</strong></td><td>TLS/SRTP Cert Rotation, STIR/SHAKEN &amp; Carrier Porting Outage</td><td><a class="btn btn-mint" href="audio/mock-qa-04.mp3" download>⬇ mock-qa-04.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 05</strong></td><td>Linux Packet/Socket Triage &amp; Python Automation</td><td><a class="btn btn-mint" href="audio/mock-qa-05.mp3" download>⬇ mock-qa-05.mp3</a></td></tr>
+          <tr><td><strong>🎙️ Mock Q&amp;A 06</strong></td><td>Sev-1 Bridge Leadership, COE 5-Whys &amp; Bar-Raiser Pushback</td><td><a class="btn btn-mint" href="audio/mock-qa-06.mp3" download>⬇ mock-qa-06.mp3</a></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:18px 0 10px;">🎬 Episode Downloads — 1080p Animated MP4 Video &amp; 96 kbps Audio-Only MP3</h3>
+      <table class="obs-table">
+        <thead>
+          <tr><th>Episode</th><th>Topic &amp; Bonus Rapid-Fire Q&amp;A</th><th>1080p Video (MP4)</th><th>Audio-Only (96k MP3)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>EP01</strong></td><td>SIP Dialogs, B2BUA, 100–504 Codes, 32s Timer H &amp; Zero-Drop TLS Rotation</td><td><a class="btn btn-primary" href="videos/ep01.mp4" download>⬇ ep01.mp4</a></td><td><a class="btn btn-mint" href="audio/ep01.mp3" download>🎧 ep01.mp3</a></td></tr>
+          <tr><td><strong>EP02</strong></td><td>RTP/SDP Forensics, MOS/Jitter, STIR/SHAKEN A/B/C, SIPREC &amp; LNP/RespOrg</td><td><a class="btn btn-primary" href="videos/ep02.mp4" download>⬇ ep02.mp4</a></td><td><a class="btn btn-mint" href="audio/ep02.mp3" download>🎧 ep02.mp3</a></td></tr>
+          <tr><td><strong>EP03</strong></td><td>WebRTC ICE/STUN/TURN, DTLS-SRTP &amp; AWS Direct Connect/TGW/Route53/Chime</td><td><a class="btn btn-primary" href="videos/ep03.mp4" download>⬇ ep03.mp4</a></td><td><a class="btn btn-mint" href="audio/ep03.mp3" download>🎧 ep03.mp3</a></td></tr>
+          <tr><td><strong>EP04</strong></td><td>BGP-4 FSM, Best-Path, BFD 300ms×3=900ms, RFC 8326 &amp; Capacity Headroom</td><td><a class="btn btn-primary" href="videos/ep04.mp4" download>⬇ ep04.mp4</a></td><td><a class="btn btn-mint" href="audio/ep04.mp3" download>🎧 ep04.mp3</a></td></tr>
+          <tr><td><strong>EP05</strong></td><td>Linux Forensics: systemd, ss, sngrep, strace, tcpdump -C 10 -W 4 &amp; conntrack</td><td><a class="btn btn-primary" href="videos/ep05.mp4" download>⬇ ep05.mp4</a></td><td><a class="btn btn-mint" href="audio/ep05.mp3" download>🎧 ep05.mp3</a></td></tr>
+          <tr><td><strong>EP06</strong></td><td>Safe Python/Bash Automation: shell=False, Timeouts, Locking &amp; Max-1 Cap</td><td><a class="btn btn-primary" href="videos/ep06.mp4" download>⬇ ep06.mp4</a></td><td><a class="btn btn-mint" href="audio/ep06.mp3" download>🎧 ep06.mp3</a></td></tr>
+          <tr><td><strong>EP07</strong></td><td>Regional Ops, Launch GameDays, 4-Point Recovery &amp; Sev-1 COE 5-Whys</td><td><a class="btn btn-primary" href="videos/ep07.mp4" download>⬇ ep07.mp4</a></td><td><a class="btn btn-mint" href="audio/ep07.mp3" download>🎧 ep07.mp3</a></td></tr>
+          <tr><td><strong>EP08</strong></td><td>Amazon Bar-Raiser LPs (Ownership, Dive Deep, Deliver Results, Learn) &amp; STAR</td><td><a class="btn btn-primary" href="videos/ep08.mp4" download>⬇ ep08.mp4</a></td><td><a class="btn btn-mint" href="audio/ep08.mp3" download>🎧 ep08.mp3</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <strong>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio (Illustrative Lab)</strong><br />
+    Zero PII · RFC 5737 Synthetic IPs (192.0.2.x, 198.51.100.x, 203.0.113.x) · 100% Offline file:// Compatible
+  </footer>
+
+  <!-- Classic script tags ONLY (Zero ES modules, Zero fetch(), 100% file:// compatible) -->
+  <script src="data/incident.js"></script>
+  <script src="data/episodes.js"></script>
+  <script src="data/captions.js"></script>
+  <script src="data/architecture.js"></script>
+  <script src="data/labs.js"></script>
+  <script src="data/runbooks.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="data/cheatsheets.js"></script>
+  <script src="data/mockqa.js"></script>
+  <script src="data/star.js"></script>
+  <script src="classic-app.js"></script>
+  <script src="classic-v2.js"></script>
+</body>
+</html>

@@ -3,226 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio</title>
+  <title>Amazon Connect Telecom Ops Prep · v2 Simple &amp; Visual Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo" aria-hidden="true">☁️</div>
-      <div>
-        <h1>The Voice Behind the Cloud — Telecom Operations Studio</h1>
-        <p>From Enterprise SBCs to Global Cloud Telecom Operations · 8 Deep Episodes (60+ Min) · 4 SVG Layers · 5 Labs · 32 Cards · Multi-Format Downloads</p>
+  <a class="skip-link" href="#main-stage">Skip to studio content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true">☁️</span>
+        <div>
+          <span class="brand-title">Amazon Connect Prep</span>
+          <span class="brand-pill">v2 · Simple &amp; Visual</span>
+        </div>
       </div>
-    </div>
-    <div class="top-actions">
-      <span class="pill pill-butter">🧪 Illustrative Lab</span>
-      <span class="pill pill-mint" id="offline-badge">✅ 100% Offline Ready</span>
-      <button class="pill pill-lavender" id="btn-reduced-motion" type="button">✨ Motion: On</button>
-      <a class="pill pill-sky" href="docs/telecom-ops-field-guide.pdf" target="_blank" rel="noopener">📄 Open 8-Page Field Guide PDF</a>
+
+      <nav class="tab-nav" role="tablist" aria-label="Studio sections">
+        <button class="tab-btn is-active" role="tab" id="tab-clips" aria-selected="true" aria-controls="panel-clips" data-tab="clips">🎬 Video Clips</button>
+        <button class="tab-btn" role="tab" id="tab-arch" aria-selected="false" aria-controls="panel-arch" data-tab="arch" tabindex="-1">🗺️ 3D Architecture</button>
+        <button class="tab-btn" role="tab" id="tab-mock" aria-selected="false" aria-controls="panel-mock" data-tab="mock" tabindex="-1">🗣️ Mock Q&amp;A &amp; STAR</button>
+        <button class="tab-btn" role="tab" id="tab-sheets" aria-selected="false" aria-controls="panel-sheets" data-tab="sheets" tabindex="-1">📄 Cheat Sheets</button>
+        <button class="tab-btn" role="tab" id="tab-practice" aria-selected="false" aria-controls="panel-practice" data-tab="practice" tabindex="-1">🧪 Quick Practice</button>
+      </nav>
+
+      <a class="classic-pill" href="classic.html" title="Open the original 82-minute v1/v2.0 deep-dive studio">Classic Deep-Dive (v1) ↗</a>
     </div>
   </header>
 
-  <nav class="nav-strip" aria-label="Studio sections">
-    <a href="#sec-arch">🗺️ 1. Architecture Canvas (4 Layers)</a>
-    <a href="#sec-video">🎬 2. Video Studio (EP01–EP08)</a>
-    <a href="#sec-labs">🧪 3. Five Engineering Labs</a>
-    <a href="#sec-runbooks">📟 4. CLI &amp; Wireshark Runbooks</a>
-    <a href="#sec-cards">🃏 5. 32-Card Flashcard Deck</a>
-    <a href="#sec-downloads">⬇️ 6. Multi-Format Downloads Hub</a>
-  </nav>
+  <main id="main-stage" class="stage" tabindex="-1">
 
-  <div class="disclaimer-banner" role="note">
-    <span aria-hidden="true">ℹ️</span>
-    <div>
-      <strong>Illustrative Lab Disclaimer:</strong>
-      <span id="disclaimer-text">Independent educational simulation. All calls, addresses, metrics and actions are synthetic. This is neither an Amazon architecture disclosure nor a production runbook. No affiliation or endorsement is implied. Use only in an isolated lab. The exercise makes no claim of personal employment or production experience.</span>
-    </div>
-  </div>
-
-  <main class="container">
-    <!-- SECTION 1: ARCHIFY-STYLE INTERACTIVE SVG ARCHITECTURE CANVAS -->
-    <section id="sec-arch" class="section-card">
-      <div class="section-header">
+    <!-- ==================== TAB 1: VIDEO CLIPS ==================== -->
+    <section id="panel-clips" class="tab-panel" role="tabpanel" aria-labelledby="tab-clips">
+      <div class="panel-head">
         <div>
-          <h2>🗺️ Interactive Architecture Canvas — 4 Switchable Layers</h2>
-          <p class="section-sub">Click any layer tab and click any node to open the Engineering Inspector (Role, Ports, RFC, Failure Mode, Safe Check vs Red-Line). Shared 02:00 AZ synthetic incident across all layers.</p>
+          <h1>8 Short Animated Video Clips</h1>
+          <p class="sub">Bite-sized 2–3 minute visual explainers across 4 clear modules (~21 min total). Watch straight through or jump to any module.</p>
         </div>
-        <span class="pill pill-butter">RFC 5737 Synthetic IPs · Illustrative Lab</span>
-      </div>
-
-      <div class="kpi-strip" id="incident-kpis"></div>
-
-      <div class="layer-tabs" id="layer-tabs" role="tablist"></div>
-
-      <div class="arch-grid">
-        <div class="svg-stage">
-          <div id="flow-controls-wrap"></div>
-          <div id="arch-svg-host"></div>
-          <p id="layer-subtitle" class="section-sub" style="margin-top:10px;"></p>
-        </div>
-        <aside class="inspector-drawer" id="node-inspector" aria-live="polite"></aside>
-      </div>
-    </section>
-
-    <!-- SECTION 2: VIDEO STUDIO PLAYER -->
-    <section id="sec-video" class="section-card">
-      <div class="section-header">
-        <div>
-          <h2>🎬 Animated Engineering Video Studio (EP01–EP08)</h2>
-          <p class="section-sub">1080p Bright-Pastel Illustrated Episodes · Kokoro-82M Narration (−14 LUFS) · Synchronized Captions · Autoplay-Next ON</p>
-        </div>
-        <div class="toolbar-group">
-          <span class="pill pill-lavender">Shortcuts: Space · J/K/L · N/P · C · F</span>
+        <div class="head-actions">
+          <label class="toggle-chip"><input type="checkbox" id="chk-autoplay-next" checked /> Autoplay Next</label>
+          <button class="btn btn-soft" id="btn-video-fs" type="button">⛶ Fullscreen Studio</button>
         </div>
       </div>
 
-      <div class="studio-player-grid" id="player-grid">
-        <div>
-          <div class="video-shell">
-            <div class="video-wrap">
-              <video id="studio-video" controls playsinline preload="metadata"></video>
-              <div id="caption-overlay" class="caption-overlay" aria-live="polite"></div>
-            </div>
-            <div class="player-toolbar">
-              <div class="toolbar-group">
-                <button class="btn" id="btn-prev-ep" type="button">⏮ Prev</button>
-                <button class="btn btn-primary" id="btn-play-pause" type="button">▶ Play</button>
-                <button class="btn" id="btn-next-ep" type="button">Next ⏭</button>
-              </div>
-              <div class="toolbar-group">
-                <label style="font-size:0.84rem;font-weight:700;">Speed:
-                  <select id="sel-speed" class="toolbar-select" aria-label="Playback speed">
-                    <option value="0.75">0.75x</option>
-                    <option value="1" selected>1.0x</option>
-                    <option value="1.25">1.25x</option>
-                    <option value="1.5">1.5x</option>
-                    <option value="2">2.0x</option>
-                  </select>
-                </label>
-                <button class="btn btn-mint" id="btn-cc" type="button">CC: ON</button>
-                <button class="btn btn-mint" id="btn-autoplay" type="button">Autoplay Next: ON</button>
-                <button class="btn" id="btn-theater" type="button">Theater</button>
-                <button class="btn" id="btn-fullscreen" type="button">⛶ Fullscreen</button>
-              </div>
+      <div class="video-layout" id="video-studio-wrap">
+        <div class="player-col">
+          <div class="video-frame-wrap">
+            <video id="clip-video" controls autoplay playsinline preload="metadata" aria-label="Animated telecom explainer clip"></video>
+            <div class="media-overlay" id="video-status" hidden aria-live="polite">
+              <span id="video-status-text">Loading clip…</span>
+              <button class="btn btn-primary btn-sm" id="video-retry-btn" type="button" hidden>Retry</button>
             </div>
           </div>
 
-          <div class="assertions-box" id="ep-assertions"></div>
-          <div class="transcript-box" id="ep-transcript" aria-label="Synchronized transcript"></div>
+          <div class="caption-bar" id="clip-caption" aria-live="polite">
+            <span class="cap-tag" id="cap-scene-tag">01</span>
+            <span class="cap-text" id="cap-scene-text">Select a clip to begin playback.</span>
+          </div>
+
+          <div class="player-meta-row">
+            <div>
+              <span class="pill-badge" id="clip-badge">Mod 1 · Clip 1</span>
+              <h2 id="clip-title" class="clip-title">SIP &amp; RTP in 2 Minutes</h2>
+              <p id="clip-subtitle" class="clip-sub"></p>
+            </div>
+            <div class="player-nav-btns">
+              <button class="btn btn-soft" id="btn-prev-clip" type="button">← Prev</button>
+              <button class="btn btn-primary" id="btn-next-clip" type="button">Next →</button>
+              <a class="btn btn-ghost" id="btn-clip-mp3" href="audio/clip01.mp3" download>🎧 MP3</a>
+            </div>
+          </div>
+
+          <div class="scene-strip" id="scene-strip" aria-label="Jump to scene"></div>
         </div>
 
-        <div class="episode-list" id="episode-list" role="listbox" aria-label="Episode selector"></div>
+        <aside class="playlist-col" aria-label="4-module clip playlist">
+          <div id="module-playlist"></div>
+        </aside>
       </div>
     </section>
 
-    <!-- SECTION 3: 5 INTERACTIVE ENGINEERING LABS -->
-    <section id="sec-labs" class="section-card">
-      <div class="section-header">
+    <!-- ==================== TAB 2: 3D ARCHITECTURE ==================== -->
+    <section id="panel-arch" class="tab-panel" role="tabpanel" aria-labelledby="tab-arch" hidden>
+      <div class="panel-head">
         <div>
-          <h2>🧪 Five Interactive Engineering Labs</h2>
-          <p class="section-sub">Hands-on diagnostics with scored wrong-answer feedback, safe vs red-line checks, and instant reset.</p>
+          <h1>Interactive 3D Voice Architecture</h1>
+          <p class="sub">Switch between 2D clarity and 3D isometric depth, drag to rotate, click any node to inspect, or toggle live Break/Fix audio packets.</p>
         </div>
-        <button class="btn btn-butter" id="btn-reset-lab" type="button">↺ Reset Current Lab</button>
+        <div class="head-actions">
+          <button class="btn btn-soft" id="btn-arch-mode" type="button" aria-pressed="true">🧊 3D Isometric: ON</button>
+          <button class="btn btn-danger-soft" id="btn-arch-fault" type="button" aria-pressed="false">⚡ Break Audio (02:00 AZ)</button>
+          <button class="btn btn-soft" id="btn-arch-reset" type="button">↺ Reset View</button>
+          <button class="btn btn-primary" id="btn-arch-fs" type="button">⛶ Fullscreen</button>
+        </div>
       </div>
-      <div class="lab-tabs" id="lab-tabs" role="tablist"></div>
-      <div class="lab-panel" id="lab-host"></div>
+
+      <div class="arch-toolbar" id="arch-layer-pills" role="group" aria-label="Architecture layers"></div>
+
+      <div class="arch-workspace" id="arch-fs-wrap">
+        <div class="arch-canvas-card">
+          <div class="arch-status-banner is-healthy" id="arch-status-banner" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong id="arch-status-title">HEALTHY · Bidirectional SIP/TLS + SRTP/RTP Flowing</strong>
+            <span id="arch-status-detail">Drag stage to rotate in 3D · Click any node for ports, failure modes &amp; CLI checks</span>
+          </div>
+          <div class="arch-stage-viewport" id="arch-viewport" tabindex="0" aria-label="Interactive 3D architecture diagram, drag to rotate">
+            <div class="arch-3d-plane" id="arch-3d-plane">
+              <svg id="arch-svg" viewBox="0 0 1120 560" role="img" aria-label="Amazon Connect and Telecom voice architecture diagram"></svg>
+            </div>
+          </div>
+          <div class="arch-controls-bar">
+            <label>Tilt <input type="range" id="arch-rx" min="0" max="58" value="28" /></label>
+            <label>Rotate <input type="range" id="arch-rz" min="-35" max="35" value="-14" /></label>
+            <label>Zoom <input type="range" id="arch-zoom" min="75" max="135" value="100" /></label>
+          </div>
+        </div>
+
+        <aside class="arch-inspector-card" id="arch-inspector" aria-live="polite">
+          <div class="insp-eyebrow">NODE INSPECTOR</div>
+          <h2 id="insp-title">Select a Node</h2>
+          <div class="insp-tag" id="insp-tag"></div>
+          <div class="insp-ports" id="insp-ports"></div>
+          <p class="insp-role" id="insp-role"></p>
+          <div class="insp-box" id="insp-extra"></div>
+        </aside>
+      </div>
     </section>
 
-    <!-- SECTION 4: COPYABLE CLI / TCPDUMP / WIRESHARK RUNBOOKS -->
-    <section id="sec-runbooks" class="section-card">
-      <div class="section-header">
+    <!-- ==================== TAB 3: MOCK Q&A & STAR ==================== -->
+    <section id="panel-mock" class="tab-panel" role="tabpanel" aria-labelledby="tab-mock" hidden>
+      <div class="panel-head">
         <div>
-          <h2>📟 Copyable CLI, tcpdump &amp; Wireshark Runbooks</h2>
-          <p class="section-sub">Simulated outputs only · Every safe diagnostic command paired with its Red-Line warning.</p>
+          <h1>Mock Interview Q&amp;A &amp; Amazon STAR</h1>
+          <p class="sub">Practice real back-and-forth voice interview drills and structured Amazon Leadership Principle stories.</p>
         </div>
-        <div class="toolbar-group" id="runbook-filters"></div>
+        <div class="sub-pills" role="tablist" aria-label="Mock Q&A or STAR stories">
+          <button class="sub-pill is-active" data-mock-sub="qa" type="button" aria-selected="true">🎙️ 6 Mock Q&amp;A Clips</button>
+          <button class="sub-pill" data-mock-sub="star" type="button" aria-selected="false">⭐ 6 Amazon STAR Cards</button>
+        </div>
       </div>
-      <div class="runbook-grid" id="runbook-grid"></div>
+
+      <div id="mock-sub-qa">
+        <div class="mock-grid">
+          <div class="mock-list" id="mock-list"></div>
+          <div class="mock-detail card" id="mock-detail"></div>
+        </div>
+      </div>
+
+      <div id="mock-sub-star" hidden>
+        <div class="star-formula-bar" id="star-formula-bar"></div>
+        <div class="star-stage card" id="star-fs-wrap">
+          <div class="star-nav-bar">
+            <div class="star-pills" id="star-selector"></div>
+            <button class="btn btn-soft" id="btn-star-fs" type="button">⛶ Fullscreen Card</button>
+          </div>
+          <div id="star-card-view"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- SECTION 5: 24-CARD INTERACTIVE FLIP FLASHCARD DECK -->
-    <section id="sec-cards" class="section-card">
-      <div class="section-header">
+    <!-- ==================== TAB 4: CHEAT SHEETS ==================== -->
+    <section id="panel-sheets" class="tab-panel" role="tabpanel" aria-labelledby="tab-sheets" hidden>
+      <div class="panel-head">
         <div>
-          <h2>🃏 32-Card Mastery Flashcard Deck (4 per Episode · A-to-Z Enterprise Bar)</h2>
-          <p class="section-sub">Click card to flip · Track mastery locally with Export/Import JSON backup for offline file:// browsers.</p>
+          <h1>18 Printable Cheat Sheets &amp; Downloads</h1>
+          <p class="sub">Clean, single-page study cards with an audio prep walkthrough and offline PDF/Markdown/CSV downloads.</p>
         </div>
-        <div class="toolbar-group">
-          <button class="btn" id="btn-export-mastery" type="button">⬇ Export Mastery JSON</button>
-          <button class="btn" id="btn-import-mastery" type="button">⬆ Import JSON</button>
-          <input type="file" id="file-import-mastery" accept=".json" style="display:none" />
-          <button class="btn btn-rose" id="btn-reset-cards" type="button">↺ Reset Mastery</button>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="btn-print-sheets" type="button">🖨️ Print All 18 Sheets</button>
+          <button class="btn btn-soft" id="btn-toggle-dl" type="button" aria-expanded="false" aria-controls="downloads-drawer">📦 Downloads Drawer</button>
         </div>
       </div>
-      <div class="flash-controls" id="flash-controls"></div>
-      <div class="progress-bar"><div class="progress-fill" id="flash-progress-fill" style="width:0%"></div></div>
-      <div class="flashcard-stage" id="flashcard-stage"></div>
+
+      <div class="audio-banner card">
+        <div class="audio-banner-info">
+          <span class="pill-badge">🎧 2:37 Audio Guide</span>
+          <strong>How to Print, Tab &amp; Drill These 18 Cheat Sheets</strong>
+        </div>
+        <audio id="guide-audio" controls preload="metadata" src="audio/cheat-sheet-prep-guide.mp3"></audio>
+      </div>
+
+      <div id="downloads-drawer" class="downloads-drawer card" hidden>
+        <div class="dl-head">
+          <h3>Offline Study Pack Downloads</h3>
+          <span class="sub">All files are local &amp; work 100% offline.</span>
+        </div>
+        <div class="dl-grid" id="dl-grid"></div>
+      </div>
+
+      <div class="filter-bar" id="sheet-filters" role="group" aria-label="Filter cheat sheets by category"></div>
+      <div class="sheets-grid" id="sheets-grid"></div>
     </section>
 
-    <!-- SECTION 6: MULTI-FORMAT OFFLINE DOWNLOADS HUB -->
-    <section id="sec-downloads" class="section-card">
-      <div class="section-header">
+    <!-- ==================== TAB 5: QUICK PRACTICE ==================== -->
+    <section id="panel-practice" class="tab-panel" role="tabpanel" aria-labelledby="tab-practice" hidden>
+      <div class="panel-head">
         <div>
-          <h2>⬇️ Multi-Format Offline Downloads Hub</h2>
-          <p class="section-sub">100% local offline files — zero internet required. Watch 1080p MP4s, listen to 96 kbps Audio-Only MP3s on the go, print the 8-Page Giant-Print PDF, or import Markdown &amp; CSV study packs.</p>
+          <h1>Quick Practice Arena</h1>
+          <p class="sub">Hands-on labs, 32 flip flashcards with quiz mode, and color-coded CLI &amp; Wireshark copy cards.</p>
         </div>
-        <span class="pill pill-mint">✅ All Files Bundled Locally</span>
-      </div>
-
-      <div class="kpi-strip">
-        <div class="kpi-box info">
-          <div class="kpi-label">Giant-Print Field Guide</div>
-          <div class="kpi-val">📄 8-Page Pastel PDF</div>
-          <div class="kpi-note">1 page per episode · ≥24pt headings · ≥18pt body</div>
-          <div style="margin-top:10px;"><a class="btn btn-primary" href="docs/telecom-ops-field-guide.pdf" download>⬇ Download PDF</a></div>
-        </div>
-        <div class="kpi-box ok">
-          <div class="kpi-label">Master Study &amp; Runbooks</div>
-          <div class="kpi-val">📝 Markdown Master Notes</div>
-          <div class="kpi-note">SIP 100–504, STIR/SHAKEN, BGP/BFD, Linux, COE 5-Whys</div>
-          <div style="margin-top:10px;"><a class="btn btn-mint" href="docs/telecom-ops-master-notes.md" download>⬇ Download .MD</a></div>
-        </div>
-        <div class="kpi-box info" style="background:var(--lavender);border-color:#C7B3F2;">
-          <div class="kpi-label">Anki / Spreadsheet Ready</div>
-          <div class="kpi-val">📊 Flashcards &amp; Status Codes</div>
-          <div class="kpi-note">SIP codes, BGP/BFD states, Linux exit codes &amp; cards</div>
-          <div style="margin-top:10px;"><a class="btn" href="docs/flashcards-and-codes.csv" download>⬇ Download .CSV</a></div>
+        <div class="sub-pills" role="tablist" aria-label="Practice mode">
+          <button class="sub-pill is-active" data-prac-sub="labs" type="button" aria-selected="true">🧪 5 Interactive Labs</button>
+          <button class="sub-pill" data-prac-sub="cards" type="button" aria-selected="false">🃏 32 Flashcards</button>
+          <button class="sub-pill" data-prac-sub="cli" type="button" aria-selected="false">💻 CLI &amp; Wireshark</button>
         </div>
       </div>
 
-      <h3 style="margin:18px 0 10px;">🎬 Episode Downloads — 1080p Animated MP4 Video &amp; 96 kbps Audio-Only MP3</h3>
-      <table class="obs-table">
-        <thead>
-          <tr><th>Episode</th><th>Topic &amp; Bonus Rapid-Fire Q&amp;A</th><th>1080p Video (MP4)</th><th>Audio-Only (96k MP3)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>EP01</strong></td><td>SIP Dialogs, B2BUA, 100–504 Codes, 32s Timer H &amp; Zero-Drop TLS Rotation</td><td><a class="btn btn-primary" href="videos/ep01.mp4" download>⬇ ep01.mp4</a></td><td><a class="btn btn-mint" href="audio/ep01.mp3" download>🎧 ep01.mp3</a></td></tr>
-          <tr><td><strong>EP02</strong></td><td>RTP/SDP Forensics, MOS/Jitter, STIR/SHAKEN A/B/C, SIPREC &amp; LNP/RespOrg</td><td><a class="btn btn-primary" href="videos/ep02.mp4" download>⬇ ep02.mp4</a></td><td><a class="btn btn-mint" href="audio/ep02.mp3" download>🎧 ep02.mp3</a></td></tr>
-          <tr><td><strong>EP03</strong></td><td>WebRTC ICE/STUN/TURN, DTLS-SRTP &amp; AWS Direct Connect/TGW/Route53/Chime</td><td><a class="btn btn-primary" href="videos/ep03.mp4" download>⬇ ep03.mp4</a></td><td><a class="btn btn-mint" href="audio/ep03.mp3" download>🎧 ep03.mp3</a></td></tr>
-          <tr><td><strong>EP04</strong></td><td>BGP-4 FSM, Best-Path, BFD 300ms×3=900ms, RFC 8326 &amp; Capacity Headroom</td><td><a class="btn btn-primary" href="videos/ep04.mp4" download>⬇ ep04.mp4</a></td><td><a class="btn btn-mint" href="audio/ep04.mp3" download>🎧 ep04.mp3</a></td></tr>
-          <tr><td><strong>EP05</strong></td><td>Linux Forensics: systemd, ss, sngrep, strace, tcpdump -C 10 -W 4 &amp; conntrack</td><td><a class="btn btn-primary" href="videos/ep05.mp4" download>⬇ ep05.mp4</a></td><td><a class="btn btn-mint" href="audio/ep05.mp3" download>🎧 ep05.mp3</a></td></tr>
-          <tr><td><strong>EP06</strong></td><td>Safe Python/Bash Automation: shell=False, Timeouts, Locking &amp; Max-1 Cap</td><td><a class="btn btn-primary" href="videos/ep06.mp4" download>⬇ ep06.mp4</a></td><td><a class="btn btn-mint" href="audio/ep06.mp3" download>🎧 ep06.mp3</a></td></tr>
-          <tr><td><strong>EP07</strong></td><td>Regional Ops, Launch GameDays, 4-Point Recovery &amp; Sev-1 COE 5-Whys</td><td><a class="btn btn-primary" href="videos/ep07.mp4" download>⬇ ep07.mp4</a></td><td><a class="btn btn-mint" href="audio/ep07.mp3" download>🎧 ep07.mp3</a></td></tr>
-          <tr><td><strong>EP08</strong></td><td>Amazon Bar-Raiser LPs (Ownership, Dive Deep, Deliver Results, Learn) &amp; STAR</td><td><a class="btn btn-primary" href="videos/ep08.mp4" download>⬇ ep08.mp4</a></td><td><a class="btn btn-mint" href="audio/ep08.mp3" download>🎧 ep08.mp3</a></td></tr>
-        </tbody>
-      </table>
+      <div id="prac-sub-labs">
+        <div class="lab-selector-bar" id="lab-selector"></div>
+        <div class="card lab-stage" id="lab-stage"></div>
+      </div>
+
+      <div id="prac-sub-cards" hidden>
+        <div class="cards-toolbar">
+          <div class="filter-bar" id="card-domain-filters"></div>
+          <div class="cards-actions">
+            <label class="toggle-chip"><input type="checkbox" id="chk-unmastered" /> Unmastered Only</label>
+            <button class="btn btn-soft" id="btn-quiz-mode" type="button">⚡ Quiz Mode: OFF</button>
+            <button class="btn btn-ghost" id="btn-cards-reset" type="button">↺ Reset</button>
+          </div>
+        </div>
+        <div class="card-stage-wrap">
+          <div class="card-progress" id="card-progress">Card 1 of 32 · Mastered: 0</div>
+          <div class="flashcard-scene" id="flashcard-scene" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flashcard-inner" id="flashcard-inner">
+              <div class="flashcard-face flashcard-front" id="flashcard-front"></div>
+              <div class="flashcard-face flashcard-back" id="flashcard-back"></div>
+            </div>
+          </div>
+          <div class="quiz-choices" id="quiz-choices" hidden></div>
+          <div class="card-nav-row">
+            <button class="btn btn-soft" id="btn-card-prev" type="button">← Prev</button>
+            <button class="btn btn-primary" id="btn-card-flip" type="button">🔄 Flip Card</button>
+            <button class="btn btn-success-soft" id="btn-card-master" type="button">✓ Mark Mastered</button>
+            <button class="btn btn-soft" id="btn-card-next" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="prac-sub-cli" hidden>
+        <div class="filter-bar" id="cli-filters"></div>
+        <div class="cli-grid" id="cli-grid"></div>
+      </div>
     </section>
+
   </main>
 
-  <footer>
-    <strong>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio (Illustrative Lab)</strong><br />
-    Zero PII · RFC 5737 Synthetic IPs (192.0.2.x, 198.51.100.x, 203.0.113.x) · 100% Offline file:// Compatible
+  <footer class="studio-footer" role="contentinfo">
+    <span>Illustrative Lab &amp; Interview Prep Studio · Synthetic RFC 5737 IPs (<code>192.0.2.x</code>, <code>198.51.100.x</code>, <code>203.0.113.x</code>) · Zero PII · Works 100% Offline</span>
+    <a href="classic.html">Switch to Classic Deep-Dive (v1)</a>
   </footer>
 
-  <!-- Classic script tags ONLY (Zero ES modules, Zero fetch(), 100% file:// compatible) -->
+  <!-- Offline local data scripts -->
+  <script src="data/clips.js"></script>
   <script src="data/incident.js"></script>
-  <script src="data/episodes.js"></script>
-  <script src="data/captions.js"></script>
   <script src="data/architecture.js"></script>
+  <script src="data/mockqa.js"></script>
+  <script src="data/star.js"></script>
+  <script src="data/cheatsheets.js"></script>
   <script src="data/labs.js"></script>
-  <script src="data/runbooks.js"></script>
   <script src="data/cards.js"></script>
+  <script src="data/runbooks.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

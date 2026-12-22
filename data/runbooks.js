@@ -89,3 +89,157 @@ window.STUDIO_RUNBOOKS = [
     redLineNote: "TRAP WARNING: 'Remind engineers to double-check ACLs' is NEVER an acceptable COE fix — always ship an automated guardrail."
   }
 ];
+
+/* v1.1 — Colorful category pills + 8 extra production triage snippets (all outputs synthetic, Illustrative Lab) */
+window.STUDIO_RUNBOOK_CATEGORIES = [
+  { id: "All", label: "🌈 All", bg: "#F1E8FF", bd: "#BFA3F5", fg: "#4B2C91", accent: "#7044B5" },
+  { id: "SIP & sngrep", label: "☎️ SIP & sngrep", bg: "#EDE5FF", bd: "#C7B3F2", fg: "#5B3FA8", accent: "#7B4FD6" },
+  { id: "RTP & tcpdump", label: "🎙️ RTP & tcpdump", bg: "#D8F8E8", bd: "#8FDAB6", fg: "#05614D", accent: "#0E9C8A" },
+  { id: "Wireshark Filters", label: "🦈 Wireshark Filters", bg: "#DDF2FF", bd: "#9FD4F7", fg: "#0F4F8A", accent: "#1766AB" },
+  { id: "Linux Net & Sockets", label: "🐧 Linux Net & Sockets", bg: "#FFF3BD", bd: "#E8C95A", fg: "#6B4A00", accent: "#D9A400" },
+  { id: "AWS Connect & Chime", label: "☁️ AWS Connect & Chime", bg: "#FFE4D5", bd: "#F2B48A", fg: "#8A3B00", accent: "#F07B3F" },
+  { id: "BGP & Direct Connect", label: "🔀 BGP & Direct Connect", bg: "#FFE0E9", bd: "#F2A8BD", fg: "#8E2247", accent: "#D6447A" }
+];
+
+(function () {
+  var groupOf = {
+    "rb-systemd": "Linux Net & Sockets",
+    "rb-tcpdump": "RTP & tcpdump",
+    "rb-wireshark": "Wireshark Filters",
+    "rb-netfilter": "Linux Net & Sockets",
+    "rb-tls-rotate": "SIP & sngrep",
+    "rb-bgp-bfd": "BGP & Direct Connect",
+    "rb-python-safe": "Linux Net & Sockets",
+    "rb-coe-5whys": "AWS Connect & Chime"
+  };
+  var sev1Of = {
+    "rb-systemd": "Minute 0-2: prove the relay process and socket are alive before touching anything.",
+    "rb-tcpdump": "Minute 2-5: capture directional RTP with a bounded ring buffer while the fault is live.",
+    "rb-wireshark": "Minute 5-8: open the bounded capture offline and isolate SIP errors vs directional RTP streams.",
+    "rb-netfilter": "Minute 3-6: check route symmetry and nft/conntrack drop counters to find the first missing hop.",
+    "rb-tls-rotate": "When new SIP/TLS calls fail with handshake errors or a cert is near expiry.",
+    "rb-bgp-bfd": "Before ANY regional shift: confirm BGP/BFD are actually down, not healthy.",
+    "rb-python-safe": "Before running automation during an incident: verify guardrails in dry-run.",
+    "rb-coe-5whys": "Within 1-3 business days after mitigation: write the blameless COE with automated guardrails."
+  };
+  var healthyOf = {
+    "rb-systemd": "active (running) · Recv-Q 0 · bound :30000",
+    "rb-tcpdump": "0 packets dropped by kernel · ring buffer ≤ ~40 MB",
+    "rb-wireshark": "Both RTP streams present · 0.0% lost",
+    "rb-netfilter": "conntrack 4,120 / 262,144 · symmetric route",
+    "rb-tls-rotate": "notAfter well in future · full chain",
+    "rb-bgp-bfd": "Established · BFD up · detect 900 ms",
+    "rb-python-safe": "dry_run=True · lock acquired · max drains 1",
+    "rb-coe-5whys": "Automated guardrails assigned"
+  };
+  var faultOf = {
+    "rb-systemd": "legA_rx=0 · exit 137 (SIGKILL/OOM)",
+    "rb-tcpdump": "kernel drops > 0 · disk filling",
+    "rb-wireshark": "Return stream missing on internal leg",
+    "rb-netfilter": "ingress drop counter climbing",
+    "rb-tls-rotate": "certificate expired / unknown CA",
+    "rb-bgp-bfd": "Idle/Active · BFD down",
+    "rb-python-safe": "shell=True · no timeout",
+    "rb-coe-5whys": "'Be more careful' action items"
+  };
+  for (var i = 0; i < window.STUDIO_RUNBOOKS.length; i++) {
+    var rb = window.STUDIO_RUNBOOKS[i];
+    rb.group = groupOf[rb.id] || "Linux Net & Sockets";
+    rb.sev1 = sev1Of[rb.id] || "";
+    rb.healthy = healthyOf[rb.id] || "";
+    rb.fault = faultOf[rb.id] || "";
+  }
+})();
+
+window.STUDIO_RUNBOOKS.push(
+  {
+    id: "rb-sngrep-any", group: "SIP & sngrep", category: "SIP & sngrep", badge: "SAFE LIVE LADDER", safe: true,
+    title: "Live SIP Ladder Across All Interfaces with sngrep",
+    why: "Shows INVITE/100/180/183/200/ACK ladders live on every interface, so you can confirm the dialog completed and see retransmissions or missing ACKs.",
+    command: "sngrep -d any port 5060 or port 5061",
+    simulatedOutput: "lab-88210 | INVITE 198.51.100.10 -> 203.0.113.20 | 100 Trying | 183 Session Progress | 200 OK | ACK\nDialog state: CONFIRMED | retransmissions: 0",
+    healthy: "200 OK followed by ACK · dialog CONFIRMED", fault: "200 OK with no ACK -> 32 s Timer H drop",
+    sev1: "Minute 0-2: rule signaling IN or OUT fast — if the ladder is complete, move to the media plane.",
+    redLineNote: "CAVEAT: TLS (5061) ladders show encrypted payloads; use keys only in an isolated lab. Never run sngrep with capture writes to a full disk."
+  },
+  {
+    id: "rb-sip-errors", group: "SIP & sngrep", category: "SIP & sngrep", badge: "SAFE OFFLINE", safe: true,
+    title: "Extract SIP Final Responses & Call-IDs from a Capture",
+    why: "Counts 4xx/5xx/6xx responses per carrier quickly with tshark, without opening the GUI.",
+    command: "tshark -r /var/tmp/cap/sip-lab.pcap -Y 'sip.Status-Code >= 400' -T fields -e frame.time_relative -e sip.Status-Code -e sip.Call-ID | sort | uniq -c | sort -nr | head -n 20",
+    simulatedOutput: "  12  503 Service Unavailable  (carrier overload -> route advance)\n   3  488 Not Acceptable Here  (SDP codec/SRTP mismatch)\n   1  487 Request Terminated   (CANCEL)",
+    healthy: "Only 487 after caller CANCEL", fault: "Burst of 503 / 488 from one carrier",
+    sev1: "When callers report fast-busy, failed setups or codec errors.",
+    redLineNote: "TRAP WARNING: 487 after CANCEL is normal; do not count it as a carrier failure."
+  },
+  {
+    id: "rb-rtp-jitter", group: "RTP & tcpdump", category: "RTP & tcpdump", badge: "SAFE BOUNDED", safe: true,
+    title: "Directional RTP Loss / Jitter Capture (Per Direction)",
+    why: "Captures each RTP direction separately so you can prove whether return audio arrives at the public edge and whether it survives DNAT.",
+    command: "# Return RTP from carrier (public edge)\ntimeout 30 tcpdump -ni eth0 -s 96 -C 10 -W 3 -w /var/tmp/cap/rtp-return.pcap 'udp and src host 203.0.113.20 and dst port 40000'\n# Same flow on the internal relay side (post-DNAT)\ntimeout 30 tcpdump -ni eth1 -s 96 -C 10 -W 3 -w /var/tmp/cap/rtp-internal.pcap 'udp and src host 203.0.113.20'\n# Offline per-stream stats\ntshark -r /var/tmp/cap/rtp-return.pcap -q -z rtp,streams",
+    simulatedOutput: "eth0 rtp-return.pcap : 1480 packets captured\neth1 rtp-internal.pcap: 0 packets captured   <-- dropped between edge and relay\nRTP streams: SSRC 0x9A12B301  Lost 0.0%  Mean Jitter 4.1 ms",
+    healthy: "Return RTP seen on BOTH eth0 and eth1", fault: "Seen on eth0, 0 on eth1 = drop at ingress/NAT",
+    sev1: "Minute 2-6 of one-way audio: prove WHERE the returning stream disappears.",
+    redLineNote: "RED LINE: never capture unbounded; always use timeout + -C/-W and write to /var/tmp, not /var/log."
+  },
+  {
+    id: "rb-ws-sip-rtp", group: "Wireshark Filters", category: "Wireshark Filters", badge: "SAFE ANALYSIS", safe: true,
+    title: "Wireshark: SIP Errors OR Any RTP in One View",
+    why: "Combines SIP failure responses with all RTP packets so signaling errors and media gaps line up on one timeline.",
+    command: "sip.Status-Code >= 400 || rtp\n# Directional return RTP only:\nrtp && ip.src == 203.0.113.20 && udp.dstport == 40000\n# RTP sequence gaps / jitter (expert):\nrtp.marker == 1 || rtp.seq",
+    simulatedOutput: "Filtered: 1,492 packets | SIP 503 x12 | RTP outbound 1,480 | RTP return 0 (internal leg)",
+    healthy: "RTP packets in both directions interleaved", fault: "Only one RTP direction after 200 OK/ACK",
+    sev1: "Offline analysis of the bounded capture during or right after mitigation.",
+    redLineNote: "TRAP WARNING: rtp display filter needs RTP decoding — use 'Decode As' UDP -> RTP if ports are dynamic."
+  },
+  {
+    id: "rb-ss-conntrack", group: "Linux Net & Sockets", category: "Linux Net & Sockets", badge: "SAFE READ-ONLY", safe: true,
+    title: "UDP Sockets, Receive Queues & Conntrack Table",
+    why: "Finds blocked UDP sockets (Recv-Q growing), missing listeners, and conntrack exhaustion that silently drops media.",
+    command: "ss -uapn\nss -uapnm 'sport = :30000'\nconntrack -L -p udp 2>/dev/null | wc -l\nsysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max\ncat /proc/net/snmp | grep -E '^Udp:'",
+    simulatedOutput: "UNCONN 0      0 192.0.2.10:30000 *:*  users:((\"media-relay\",pid=1842,fd=19))\n4120\nnf_conntrack_count = 4120  nf_conntrack_max = 262144\nUdp: InDatagrams NoPorts InErrors OutDatagrams ... InErrors 0",
+    healthy: "Recv-Q 0 · listener present · conntrack < 70%", fault: "Recv-Q growing · NoPorts/InErrors climbing · conntrack near max",
+    sev1: "When audio is choppy or missing and captures show packets arriving at the host.",
+    redLineNote: "RED LINE: never run conntrack -F (flush) in production — it drops tracked NAT sessions and active calls."
+  },
+  {
+    id: "rb-connect-describe", group: "AWS Connect & Chime", category: "AWS Connect & Chime", badge: "SAFE READ-ONLY (LAB)", safe: true,
+    title: "Amazon Connect Instance Settings & Media/Service-Linked Role Check",
+    why: "Confirms instance status, inbound/outbound call settings and contact-flow logging before blaming the telephony edge.",
+    command: "aws connect list-instances --query 'InstanceSummaryList[].{Id:Id,Alias:InstanceAlias,Status:InstanceStatus}'\naws connect describe-instance --instance-id <LAB_INSTANCE_ID>\naws connect list-contact-flows --instance-id <LAB_INSTANCE_ID> --query 'ContactFlowSummaryList[].Name'",
+    simulatedOutput: "Id: lab-0000-instance  Alias: telecom-ops-lab  Status: ACTIVE\nInboundCalls: true  OutboundCalls: true  ContactflowLogs: true",
+    healthy: "InstanceStatus ACTIVE · logging enabled", fault: "CREATION_FAILED / DISABLED · contact flow logs off",
+    sev1: "When agents report calls not arriving or flows not executing; confirm platform state first.",
+    redLineNote: "LAB ONLY: replace placeholders; never paste account IDs or credentials into tickets or chats. Read-only APIs only during triage."
+  },
+  {
+    id: "rb-connect-insights", group: "AWS Connect & Chime", category: "AWS Connect & Chime", badge: "SAFE QUERY (LAB)", safe: true,
+    title: "CloudWatch Logs Insights: Contact Flow Errors & Disconnect Reasons",
+    why: "Aggregates flow errors and disconnect reasons over the incident window to separate flow logic faults from media faults.",
+    command: "aws logs start-query --log-group-name /aws/connect/telecom-ops-lab \\\n  --start-time <EPOCH_START> --end-time <EPOCH_END> \\\n  --query-string 'fields @timestamp, ContactId, ContactFlowModuleType, Parameters | filter ContactFlowModuleType like /Error/ or Results like /Error/ | sort @timestamp desc | limit 50'\naws logs get-query-results --query-id <QUERY_ID>",
+    simulatedOutput: "02:00:11  lab-contact-88210  TransferToQueue  Error: NoMatchingError (queue at capacity)\n02:01:40  lab-contact-88214  GetCustomerInput  Timeout",
+    healthy: "No flow errors in window", fault: "Repeated NoMatchingError / Lambda timeouts",
+    sev1: "When calls connect but route wrongly, loop, or disconnect early.",
+    redLineNote: "PRIVACY: contact flow logs can contain customer input — keep exports in restricted lab storage."
+  },
+  {
+    id: "rb-openssl-expiry", group: "SIP & sngrep", category: "SIP & sngrep", badge: "SAFE VERIFY", safe: true,
+    title: "SIP/TLS Trunk Certificate Expiry & Chain Check (openssl s_client)",
+    why: "Checks the presented leaf certificate, chain and days-to-expiry on TCP/5061 without changing anything.",
+    command: "echo | openssl s_client -connect 198.51.100.10:5061 -servername sip-edge.lab.example -showcerts 2>/dev/null | openssl x509 -noout -subject -issuer -dates\n# Fail if expiring within 30 days:\necho | openssl s_client -connect 198.51.100.10:5061 2>/dev/null | openssl x509 -noout -checkend 2592000 && echo 'cert OK >30d' || echo 'cert EXPIRING'",
+    simulatedOutput: "subject=CN = sip-edge.lab.example\nissuer=CN = Lab Telecom Intermediate CA\nnotAfter=Dec 01 00:00:00 2027 GMT\ncert OK >30d",
+    healthy: "Verify return code 0 · >30 days left", fault: "verify error / certificate has expired",
+    sev1: "When new TLS calls fail but UDP/5060 calls work, or after a certificate rotation.",
+    redLineNote: "RED LINE: never restart the SIP service to 'refresh' TLS — use graceful reload after staging trust anchors."
+  },
+  {
+    id: "rb-dx-bgp", group: "BGP & Direct Connect", category: "BGP & Direct Connect", badge: "SAFE READ-ONLY (LAB)", safe: true,
+    title: "Direct Connect BGP Peer State & Prefix Health",
+    why: "Checks virtual interface BGP state and advertised/received prefixes when carrier reachability is genuinely in question.",
+    command: "aws directconnect describe-virtual-interfaces --query 'virtualInterfaces[].{Id:virtualInterfaceId,State:virtualInterfaceState,BGP:bgpPeers[].bgpStatus}'\nvtysh -c 'show ip bgp neighbors 203.0.113.1 advertised-routes'\nip -s link show dev eth0",
+    simulatedOutput: "dxvif-lab01  State: available  BGP: up\nAdvertised: 198.51.100.0/24\neth0: RX errors 0  dropped 0  TX errors 0  dropped 0",
+    healthy: "VIF available · BGP up · 0 interface drops", fault: "BGP down · VIF down · RX drops climbing",
+    sev1: "Only after confirming the fault is NOT a local ACL/NAT issue; compare both carriers.",
+    redLineNote: "RED LINE: do not modify BGP communities or shut interfaces during triage without change approval."
+  }
+);
