@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">☁️</div>
+      <div>
+        <h1>The Voice Behind the Cloud — Telecom Operations Studio</h1>
+        <p>From Enterprise SBCs to Global Cloud Telecom Operations · 8 Deep Episodes (60+ Min) · 4 SVG Layers · 5 Labs · 32 Cards · Multi-Format Downloads</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill pill-butter">🧪 Illustrative Lab</span>
+      <span class="pill pill-mint" id="offline-badge">✅ 100% Offline Ready</span>
+      <button class="pill pill-lavender" id="btn-reduced-motion" type="button">✨ Motion: On</button>
+      <a class="pill pill-sky" href="docs/telecom-ops-field-guide.pdf" target="_blank" rel="noopener">📄 Open 8-Page Field Guide PDF</a>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="Studio sections">
+    <a href="#sec-arch">🗺️ 1. Architecture Canvas (4 Layers)</a>
+    <a href="#sec-video">🎬 2. Video Studio (EP01–EP08)</a>
+    <a href="#sec-labs">🧪 3. Five Engineering Labs</a>
+    <a href="#sec-runbooks">📟 4. CLI &amp; Wireshark Runbooks</a>
+    <a href="#sec-cards">🃏 5. 32-Card Flashcard Deck</a>
+    <a href="#sec-downloads">⬇️ 6. Multi-Format Downloads Hub</a>
+  </nav>
+
+  <div class="disclaimer-banner" role="note">
+    <span aria-hidden="true">ℹ️</span>
+    <div>
+      <strong>Illustrative Lab Disclaimer:</strong>
+      <span id="disclaimer-text">Independent educational simulation. All calls, addresses, metrics and actions are synthetic. This is neither an Amazon architecture disclosure nor a production runbook. No affiliation or endorsement is implied. Use only in an isolated lab. The exercise makes no claim of personal employment or production experience.</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- SECTION 1: ARCHIFY-STYLE INTERACTIVE SVG ARCHITECTURE CANVAS -->
+    <section id="sec-arch" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🗺️ Interactive Architecture Canvas — 4 Switchable Layers</h2>
+          <p class="section-sub">Click any layer tab and click any node to open the Engineering Inspector (Role, Ports, RFC, Failure Mode, Safe Check vs Red-Line). Shared 02:00 AZ synthetic incident across all layers.</p>
+        </div>
+        <span class="pill pill-butter">RFC 5737 Synthetic IPs · Illustrative Lab</span>
+      </div>
+
+      <div class="kpi-strip" id="incident-kpis"></div>
+
+      <div class="layer-tabs" id="layer-tabs" role="tablist"></div>
+
+      <div class="arch-grid">
+        <div class="svg-stage">
+          <div id="flow-controls-wrap"></div>
+          <div id="arch-svg-host"></div>
+          <p id="layer-subtitle" class="section-sub" style="margin-top:10px;"></p>
+        </div>
+        <aside class="inspector-drawer" id="node-inspector" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: VIDEO STUDIO PLAYER -->
+    <section id="sec-video" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🎬 Animated Engineering Video Studio (EP01–EP08)</h2>
+          <p class="section-sub">1080p Bright-Pastel Illustrated Episodes · Kokoro-82M Narration (−14 LUFS) · Synchronized Captions · Autoplay-Next ON</p>
+        </div>
+        <div class="toolbar-group">
+          <span class="pill pill-lavender">Shortcuts: Space · J/K/L · N/P · C · F</span>
+        </div>
+      </div>
+
+      <div class="studio-player-grid" id="player-grid">
+        <div>
+          <div class="video-shell">
+            <div class="video-wrap">
+              <video id="studio-video" controls playsinline preload="metadata"></video>
+              <div id="caption-overlay" class="caption-overlay" aria-live="polite"></div>
+            </div>
+            <div class="player-toolbar">
+              <div class="toolbar-group">
+                <button class="btn" id="btn-prev-ep" type="button">⏮ Prev</button>
+                <button class="btn btn-primary" id="btn-play-pause" type="button">▶ Play</button>
+                <button class="btn" id="btn-next-ep" type="button">Next ⏭</button>
+              </div>
+              <div class="toolbar-group">
+                <label style="font-size:0.84rem;font-weight:700;">Speed:
+                  <select id="sel-speed" class="toolbar-select" aria-label="Playback speed">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                </label>
+                <button class="btn btn-mint" id="btn-cc" type="button">CC: ON</button>
+                <button class="btn btn-mint" id="btn-autoplay" type="button">Autoplay Next: ON</button>
+                <button class="btn" id="btn-theater" type="button">Theater</button>
+                <button class="btn" id="btn-fullscreen" type="button">⛶ Fullscreen</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="assertions-box" id="ep-assertions"></div>
+          <div class="transcript-box" id="ep-transcript" aria-label="Synchronized transcript"></div>
+        </div>
+
+        <div class="episode-list" id="episode-list" role="listbox" aria-label="Episode selector"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 5 INTERACTIVE ENGINEERING LABS -->
+    <section id="sec-labs" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🧪 Five Interactive Engineering Labs</h2>
+          <p class="section-sub">Hands-on diagnostics with scored wrong-answer feedback, safe vs red-line checks, and instant reset.</p>
+        </div>
+        <button class="btn btn-butter" id="btn-reset-lab" type="button">↺ Reset Current Lab</button>
+      </div>
+      <div class="lab-tabs" id="lab-tabs" role="tablist"></div>
+      <div class="lab-panel" id="lab-host"></div>
+    </section>
+
+    <!-- SECTION 4: COPYABLE CLI / TCPDUMP / WIRESHARK RUNBOOKS -->
+    <section id="sec-runbooks" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>📟 Copyable CLI, tcpdump &amp; Wireshark Runbooks</h2>
+          <p class="section-sub">Simulated outputs only · Every safe diagnostic command paired with its Red-Line warning.</p>
+        </div>
+        <div class="toolbar-group" id="runbook-filters"></div>
+      </div>
+      <div class="runbook-grid" id="runbook-grid"></div>
+    </section>
+
+    <!-- SECTION 5: 24-CARD INTERACTIVE FLIP FLASHCARD DECK -->
+    <section id="sec-cards" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>🃏 32-Card Mastery Flashcard Deck (4 per Episode · A-to-Z Enterprise Bar)</h2>
+          <p class="section-sub">Click card to flip · Track mastery locally with Export/Import JSON backup for offline file:// browsers.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" id="btn-export-mastery" type="button">⬇ Export Mastery JSON</button>
+          <button class="btn" id="btn-import-mastery" type="button">⬆ Import JSON</button>
+          <input type="file" id="file-import-mastery" accept=".json" style="display:none" />
+          <button class="btn btn-rose" id="btn-reset-cards" type="button">↺ Reset Mastery</button>
+        </div>
+      </div>
+      <div class="flash-controls" id="flash-controls"></div>
+      <div class="progress-bar"><div class="progress-fill" id="flash-progress-fill" style="width:0%"></div></div>
+      <div class="flashcard-stage" id="flashcard-stage"></div>
+    </section>
+
+    <!-- SECTION 6: MULTI-FORMAT OFFLINE DOWNLOADS HUB -->
+    <section id="sec-downloads" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>⬇️ Multi-Format Offline Downloads Hub</h2>
+          <p class="section-sub">100% local offline files — zero internet required. Watch 1080p MP4s, listen to 96 kbps Audio-Only MP3s on the go, print the 8-Page Giant-Print PDF, or import Markdown &amp; CSV study packs.</p>
+        </div>
+        <span class="pill pill-mint">✅ All Files Bundled Locally</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box info">
+          <div class="kpi-label">Giant-Print Field Guide</div>
+          <div class="kpi-val">📄 8-Page Pastel PDF</div>
+          <div class="kpi-note">1 page per episode · ≥24pt headings · ≥18pt body</div>
+          <div style="margin-top:10px;"><a class="btn btn-primary" href="docs/telecom-ops-field-guide.pdf" download>⬇ Download PDF</a></div>
+        </div>
+        <div class="kpi-box ok">
+          <div class="kpi-label">Master Study &amp; Runbooks</div>
+          <div class="kpi-val">📝 Markdown Master Notes</div>
+          <div class="kpi-note">SIP 100–504, STIR/SHAKEN, BGP/BFD, Linux, COE 5-Whys</div>
+          <div style="margin-top:10px;"><a class="btn btn-mint" href="docs/telecom-ops-master-notes.md" download>⬇ Download .MD</a></div>
+        </div>
+        <div class="kpi-box info" style="background:var(--lavender);border-color:#C7B3F2;">
+          <div class="kpi-label">Anki / Spreadsheet Ready</div>
+          <div class="kpi-val">📊 Flashcards &amp; Status Codes</div>
+          <div class="kpi-note">SIP codes, BGP/BFD states, Linux exit codes &amp; cards</div>
+          <div style="margin-top:10px;"><a class="btn" href="docs/flashcards-and-codes.csv" download>⬇ Download .CSV</a></div>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 10px;">🎬 Episode Downloads — 1080p Animated MP4 Video &amp; 96 kbps Audio-Only MP3</h3>
+      <table class="obs-table">
+        <thead>
+          <tr><th>Episode</th><th>Topic &amp; Bonus Rapid-Fire Q&amp;A</th><th>1080p Video (MP4)</th><th>Audio-Only (96k MP3)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>EP01</strong></td><td>SIP Dialogs, B2BUA, 100–504 Codes, 32s Timer H &amp; Zero-Drop TLS Rotation</td><td><a class="btn btn-primary" href="videos/ep01.mp4" download>⬇ ep01.mp4</a></td><td><a class="btn btn-mint" href="audio/ep01.mp3" download>🎧 ep01.mp3</a></td></tr>
+          <tr><td><strong>EP02</strong></td><td>RTP/SDP Forensics, MOS/Jitter, STIR/SHAKEN A/B/C, SIPREC &amp; LNP/RespOrg</td><td><a class="btn btn-primary" href="videos/ep02.mp4" download>⬇ ep02.mp4</a></td><td><a class="btn btn-mint" href="audio/ep02.mp3" download>🎧 ep02.mp3</a></td></tr>
+          <tr><td><strong>EP03</strong></td><td>WebRTC ICE/STUN/TURN, DTLS-SRTP &amp; AWS Direct Connect/TGW/Route53/Chime</td><td><a class="btn btn-primary" href="videos/ep03.mp4" download>⬇ ep03.mp4</a></td><td><a class="btn btn-mint" href="audio/ep03.mp3" download>🎧 ep03.mp3</a></td></tr>
+          <tr><td><strong>EP04</strong></td><td>BGP-4 FSM, Best-Path, BFD 300ms×3=900ms, RFC 8326 &amp; Capacity Headroom</td><td><a class="btn btn-primary" href="videos/ep04.mp4" download>⬇ ep04.mp4</a></td><td><a class="btn btn-mint" href="audio/ep04.mp3" download>🎧 ep04.mp3</a></td></tr>
+          <tr><td><strong>EP05</strong></td><td>Linux Forensics: systemd, ss, sngrep, strace, tcpdump -C 10 -W 4 &amp; conntrack</td><td><a class="btn btn-primary" href="videos/ep05.mp4" download>⬇ ep05.mp4</a></td><td><a class="btn btn-mint" href="audio/ep05.mp3" download>🎧 ep05.mp3</a></td></tr>
+          <tr><td><strong>EP06</strong></td><td>Safe Python/Bash Automation: shell=False, Timeouts, Locking &amp; Max-1 Cap</td><td><a class="btn btn-primary" href="videos/ep06.mp4" download>⬇ ep06.mp4</a></td><td><a class="btn btn-mint" href="audio/ep06.mp3" download>🎧 ep06.mp3</a></td></tr>
+          <tr><td><strong>EP07</strong></td><td>Regional Ops, Launch GameDays, 4-Point Recovery &amp; Sev-1 COE 5-Whys</td><td><a class="btn btn-primary" href="videos/ep07.mp4" download>⬇ ep07.mp4</a></td><td><a class="btn btn-mint" href="audio/ep07.mp3" download>🎧 ep07.mp3</a></td></tr>
+          <tr><td><strong>EP08</strong></td><td>Amazon Bar-Raiser LPs (Ownership, Dive Deep, Deliver Results, Learn) &amp; STAR</td><td><a class="btn btn-primary" href="videos/ep08.mp4" download>⬇ ep08.mp4</a></td><td><a class="btn btn-mint" href="audio/ep08.mp3" download>🎧 ep08.mp3</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <strong>☁️ The Voice Behind the Cloud — Amazon Connect Telecom Operations Studio (Illustrative Lab)</strong><br />
+    Zero PII · RFC 5737 Synthetic IPs (192.0.2.x, 198.51.100.x, 203.0.113.x) · 100% Offline file:// Compatible
+  </footer>
+
+  <!-- Classic script tags ONLY (Zero ES modules, Zero fetch(), 100% file:// compatible) -->
+  <script src="data/incident.js"></script>
+  <script src="data/episodes.js"></script>
+  <script src="data/captions.js"></script>
+  <script src="data/architecture.js"></script>
+  <script src="data/labs.js"></script>
+  <script src="data/runbooks.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

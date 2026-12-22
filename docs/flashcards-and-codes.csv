@@ -1,0 +1,37 @@
+Type,Code_Or_ID,Domain,Prompt_Or_Name,Answer_Or_Operational_Meaning
+SIP_Code,100,SIP,100 Trying,Hop-by-hop provisional response that stops INVITE Timer A retransmissions.
+SIP_Code,180,SIP,180 Ringing,Destination endpoint is alerting; caller generates local ringback.
+SIP_Code,183,SIP,183 Session Progress,Carries SDP for early media (carrier announcements/ringback).
+SIP_Code,200,SIP,200 OK,Request succeeded; confirms SIP dialog setup (never proves RTP delivery).
+SIP_Code,401,SIP,401 Unauthorized,Destination UAS requires authentication credentials.
+SIP_Code,403,SIP,403 Forbidden,Server understood request but refused it (bad creds or IP allowlist).
+SIP_Code,407,SIP,407 Proxy Auth Required,Intermediate SIP proxy requires authentication.
+SIP_Code,408,SIP,408 Request Timeout,Timer B (32s) expired with zero response from next hop; silent network/host drop.
+SIP_Code,480,SIP,480 Temporarily Unavailable,Callee is currently unreachable or not registered.
+SIP_Code,486,SIP,486 Busy Here,Callee is busy on another call.
+SIP_Code,487,SIP,487 Request Terminated,Confirms a pending INVITE was successfully aborted by CANCEL.
+SIP_Code,488,SIP,488 Not Acceptable Here,SDP negotiation failed (codec mismatch, SRTP vs RTP, crypto mismatch).
+SIP_Code,500,SIP,500 Server Internal Error,Remote SIP server error or out-of-order CSeq.
+SIP_Code,503,SIP,503 Service Unavailable,Overload or maintenance — advance to backup carrier trunk, honor Retry-After.
+SIP_Code,504,SIP,504 Server Time-out,Upstream gateway timed out waiting on another server.
+BGP_State,Active,BGP-4,BGP FSM Active State,TCP/179 connection attempts are failing — check routing, ACLs, MD5, multihop TTL.
+BGP_State,Established,BGP-4,BGP FSM Established,Peering up and exchanging prefixes; negotiated Hold Time = min(local, remote).
+BFD_Formula,RFC5880,BFD,Async BFD Local Detect Time,Remote Multiplier x max(Local Required Min RX, Remote Desired Min TX) = 900ms for 300ms x 3.
+Linux_Exit,137,Linux,Exit Code 137 (SIGKILL),128+9: Forced kill — frequently Linux OOM killer (verify in dmesg/journalctl).
+Linux_Exit,139,Linux,Exit Code 139 (SIGSEGV),128+11: Segmentation fault crash in daemon.
+STIR_SHAKEN,Attestation_A,Security,STIR/SHAKEN Level A (Full),Originating carrier knows customer AND verified right to use calling number.
+STIR_SHAKEN,Attestation_B,Security,STIR/SHAKEN Level B (Partial),Originating carrier knows customer but cannot verify specific TN ownership.
+STIR_SHAKEN,Attestation_C,Security,STIR/SHAKEN Level C (Gateway),Call received from unauthenticated or international gateway.
+Flashcard,c01,EP01,B2BUA vs SIP Proxy,B2BUA terminates Leg A and originates independent Leg B (two Call-IDs); media anchoring explicit.
+Flashcard,c02,EP01,Early vs Delayed Offer,Early Offer: SDP in INVITE->200 OK. Delayed Offer: Offerless INVITE->SDP in 200 OK->answer in ACK.
+Flashcard,c03,EP01,Zero-Drop TLS Cert Rotation,Pre-stage CAs, graceful reload for new handshakes without restarting daemon or dropping active dialogs.
+Flashcard,c04,EP02,4 SDP Checks on Carrier Leg,Verify c= IP, m= audio port, a=rtpmap codec, and a=sendrecv direction.
+Flashcard,c05,EP02,Why Never Compare Cross-Leg SSRC,B2BUA media relays rewrite SSRC and timestamps between legs; compare within the same leg.
+Flashcard,c06,EP02,LNP Split Routing vs RespOrg,LNP split routing = losing carrier keeps stale translation post-NPAC; Toll-Free uses SMS/800 RespOrg.
+Flashcard,c07,EP03,STUN vs TURN,STUN discovers NAT-mapped srflx IP:port; TURN relays media over UDP/3478 or TCP/443 across symmetric NAT.
+Flashcard,c08,EP03,DTLS-SRTP Fingerprint,Verifies self-signed DTLS cert SHA-256 hash against authenticated SDP to stop MITM.
+Flashcard,c09,EP04,900ms BFD Promise Trap,900ms is detection only; BGP withdraw, FIB update, and media recovery are separate events.
+Flashcard,c10,EP05,Bounded tcpdump -C 10 -W 4,4x10MB (~40MB) ring buffer with slight overshoot; pair with -n, timeout, and beware -G interaction.
+Flashcard,c11,EP06,Max-1 Fleet Circuit Breaker,Requires multi-signal health + spare capacity + lock + dry-run + max 1 target drained fleet-wide.
+Flashcard,c12,EP07,Sev-1 COE 5-Whys Bar,Blameless root cause ending in mechanical automated guardrails with owner and due date.
+Flashcard,c13,EP08,3-Follow-Up STAR Rule,Separate program scale from personal Task/Action/Result; survive 3 deep technical follow-ups.
